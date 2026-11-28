@@ -42,28 +42,23 @@
   <line x1="40" y1="96" x2="1040" y2="96" stroke="#26262b" stroke-width="1"/>
 
   <!-- ================= Agent ================= -->
-  <rect x="350" y="112" width="380" height="160" fill="rgba(255,255,255,0.04)" stroke="#3a3a40" stroke-width="1.5"/>
+  <rect x="350" y="112" width="380" height="120" fill="rgba(255,255,255,0.04)" stroke="#3a3a40" stroke-width="1.5"/>
   <text x="540" y="140" font-size="17" text-anchor="middle" fill="#ffffff"
         font-family="Consolas, Roboto Mono, monospace">Agent : IEventHandler</text>
   <text x="368" y="166" font-size="13" fill="#ffffff"
         font-family="Consolas, Roboto Mono, monospace">model_ : EntityModel</text>
   <text x="368" y="185" font-size="13" fill="#ffffff"
         font-family="Consolas, Roboto Mono, monospace">engine_ : RuleEngine</text>
-  <text x="368" y="210" font-size="12" fill="#80828c">OnTick: Evict у модели, OnTick у движка;</text>
-  <text x="368" y="226" font-size="12" fill="#80828c">в сводке — сколько записей удалено</text>
-  <g font-family="Consolas, Roboto Mono, monospace" font-size="13">
-    <rect x="368" y="236" width="104" height="28" fill="rgba(255,255,255,0.05)" stroke="#dbdfe6" stroke-width="2"/>
-    <text x="420" y="255" text-anchor="middle" fill="#dbdfe6">agent.cpp</text>
-  </g>
+  <text x="368" y="212" font-size="12" fill="#80828c">сам агент на этом занятии не меняется</text>
 
   <!-- агент → модель -->
-  <line x1="375" y1="272" x2="375" y2="314" stroke="#ff8a8a" stroke-width="2.5" marker-end="url(#pink)"/>
-  <text x="365" y="298" font-size="12" text-anchor="end" fill="#ff8a8a"
+  <line x1="375" y1="232" x2="375" y2="314" stroke="#ff8a8a" stroke-width="2.5" marker-end="url(#pink)"/>
+  <text x="365" y="278" font-size="12" text-anchor="end" fill="#ff8a8a"
         font-family="Consolas, Roboto Mono, monospace">model_</text>
 
   <!-- агент → движок -->
-  <line x1="720" y1="272" x2="720" y2="314" stroke="#ff8a8a" stroke-width="2.5" marker-end="url(#pink)"/>
-  <text x="710" y="298" font-size="12" text-anchor="end" fill="#ff8a8a"
+  <line x1="720" y1="232" x2="720" y2="314" stroke="#ff8a8a" stroke-width="2.5" marker-end="url(#pink)"/>
+  <text x="710" y="278" font-size="12" text-anchor="end" fill="#ff8a8a"
         font-family="Consolas, Roboto Mono, monospace">engine_</text>
 
   <!-- ================= EntityModel ================= -->
@@ -76,8 +71,8 @@
     <text x="56" y="410" fill="#ffffff">files_ : unordered_map&lt;</text>
     <text x="84" y="426" fill="#ffffff">string, FileRecord&gt;</text>
   </g>
-  <text x="56" y="450" font-size="12" fill="#80828c">три функции отдают результат в заданном</text>
-  <text x="56" y="466" font-size="12" fill="#80828c">порядке; Evict — по возрасту и по объёму</text>
+  <text x="56" y="450" font-size="12" fill="#80828c">поиск записи — по ключу; три функции</text>
+  <text x="56" y="466" font-size="12" fill="#80828c">отдают результат в заданном порядке</text>
   <g font-family="Consolas, Roboto Mono, monospace" font-size="13">
     <rect x="56" y="486" width="124" height="28" fill="none" stroke="#80828c" stroke-width="1.5"/>
     <text x="118" y="505" text-anchor="middle" fill="#80828c">entity_model.h</text>
@@ -92,22 +87,10 @@
     <text x="476" y="372">iterator_tests.cpp</text>
     <text x="476" y="396">dedup_key_tests.cpp</text>
     <text x="476" y="420">model_tests.cpp</text>
-    <text x="476" y="444">evict_tests.cpp</text>
-    <text x="476" y="468">tick_tests.cpp</text>
   </g>
   <text x="476" y="494" font-size="12" fill="#5c5e66">упражнение, отдельно:</text>
   <text x="476" y="510" font-size="13" fill="#80828c"
         font-family="Consolas, Roboto Mono, monospace">containers.cpp</text>
-
-  <!-- тесты → модель -->
-  <line x1="460" y1="440" x2="416" y2="440" stroke="#dbdfe6" stroke-width="2" marker-end="url(#flow)"/>
-  <text x="435" y="432" font-size="12" text-anchor="middle" fill="#80828c"
-        font-family="Consolas, Roboto Mono, monospace">Evict</text>
-
-  <!-- тесты → движок -->
-  <line x1="660" y1="400" x2="704" y2="400" stroke="#dbdfe6" stroke-width="2" marker-end="url(#flow)"/>
-  <text x="684" y="392" font-size="12" text-anchor="middle" fill="#80828c"
-        font-family="Consolas, Roboto Mono, monospace">OnTick</text>
 
   <!-- ================= RuleEngine ================= -->
   <rect x="710" y="320" width="330" height="120" fill="rgba(255,255,255,0.04)" stroke="#3a3a40" stroke-width="1.5"/>
@@ -115,25 +98,18 @@
         font-family="Consolas, Roboto Mono, monospace">RuleEngine</text>
   <text x="726" y="372" font-size="12" fill="#ffffff"
         font-family="Consolas, Roboto Mono, monospace">rules_ : vector&lt;unique_ptr&lt;IRule&gt;&gt;</text>
-  <text x="726" y="390" font-size="12" fill="#80828c">OnTick зовёт OnTick у каждого правила</text>
+  <text x="726" y="390" font-size="12" fill="#80828c">ProcessEvent: цикл по диапазону</text>
   <g font-family="Consolas, Roboto Mono, monospace" font-size="13">
-    <rect x="726" y="402" width="112" height="28" fill="none" stroke="#80828c" stroke-width="1.5"/>
-    <text x="782" y="421" text-anchor="middle" fill="#80828c">rule_engine.h</text>
-    <rect x="846" y="402" width="130" height="28" fill="rgba(255,255,255,0.05)" stroke="#dbdfe6" stroke-width="2"/>
-    <text x="911" y="421" text-anchor="middle" fill="#dbdfe6">rule_engine.cpp</text>
+    <rect x="726" y="402" width="130" height="28" fill="rgba(255,255,255,0.05)" stroke="#dbdfe6" stroke-width="2"/>
+    <text x="791" y="421" text-anchor="middle" fill="#dbdfe6">rule_engine.cpp</text>
   </g>
-
-  <!-- движок → пороговое правило -->
-  <line x1="720" y1="440" x2="720" y2="534" stroke="#dbdfe6" stroke-width="2" marker-end="url(#flow)"/>
-  <text x="730" y="490" font-size="12" fill="#80828c"
-        font-family="Consolas, Roboto Mono, monospace">OnTick</text>
 
   <!-- ================= RingBuffer ================= -->
   <rect x="40" y="570" width="370" height="130" fill="rgba(255,255,255,0.04)" stroke="#3a3a40" stroke-width="1.5"/>
   <text x="225" y="596" font-size="17" text-anchor="middle" fill="#ffffff"
         font-family="Consolas, Roboto Mono, monospace">RingBuffer&lt;T, N&gt;</text>
-  <text x="56" y="620" font-size="12" fill="#80828c">итератор для алгоритмов: пять псевдонимов</text>
-  <text x="56" y="636" font-size="12" fill="#80828c">типов, ==, it++, конструктор по умолчанию</text>
+  <text x="56" y="620" font-size="12" fill="#80828c">итератор для алгоритмов: пять using,</text>
+  <text x="56" y="636" font-size="12" fill="#80828c">==, it++, конструктор по умолчанию</text>
   <g font-family="Consolas, Roboto Mono, monospace" font-size="13">
     <rect x="56" y="656" width="116" height="28" fill="rgba(255,255,255,0.05)" stroke="#dbdfe6" stroke-width="2"/>
     <text x="114" y="675" text-anchor="middle" fill="#dbdfe6">ring_buffer.h</text>
@@ -154,9 +130,9 @@
   <rect x="626" y="604" width="68" height="26" fill="none" stroke="#80828c" stroke-width="1.5"/>
   <text x="660" y="622" font-size="12" text-anchor="middle" fill="#dbdfe6"
         font-family="Consolas, Roboto Mono, monospace">IRule</text>
-  <text x="476" y="594" font-size="12" fill="#80828c">count_if по буферу;</text>
-  <text x="476" y="610" font-size="12" fill="#80828c">OnTick удаляет</text>
-  <text x="476" y="626" font-size="12" fill="#80828c">счётчики. Выдано</text>
+  <text x="476" y="594" font-size="12" fill="#80828c">считает отметки</text>
+  <text x="476" y="610" font-size="12" fill="#80828c">через count_if</text>
+  <text x="476" y="626" font-size="12" fill="#80828c">по буферу. Выдан</text>
   <text x="476" y="642" font-size="12" fill="#80828c">целиком</text>
   <g font-family="Consolas, Roboto Mono, monospace" font-size="13">
     <rect x="476" y="656" width="72" height="28" fill="none" stroke="#80828c" stroke-width="1.5"/>

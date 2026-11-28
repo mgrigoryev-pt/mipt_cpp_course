@@ -3,13 +3,11 @@
 // Два предмета проверки.
 //
 // Первый — модель после замены векторов словарями отвечает то же, что раньше.
-// Это проверяют и тесты занятия 3.2, они по-прежнему подключены; здесь два
-// случая: повторный старт номера и поле last_seen.
+// Это проверяют и тесты занятия 3.2, они по-прежнему подключены; здесь один
+// случай про повторный старт номера.
 //
 // Второй — порядок. Обход словаря порядка не имеет, а три функции модели
 // отдают результат наружу, и порядок у них задан в entity_model.h.
-//
-// Метод Evict проверяет отдельная программа — evict_tests.cpp.
 
 #include <cstdint>
 #include <string>
@@ -22,11 +20,9 @@
 using nano_edr::EntityModel;
 using nano_edr::Event;
 using nano_edr::EventParts;
-using nano_edr::EvictionLimits;
 using nano_edr::Field;
 using nano_edr::FileRecord;
 using nano_edr::ProcessRecord;
-using nano_edr::Timestamp;
 
 namespace {
 
@@ -52,16 +48,6 @@ Event Write(const std::string& pid, const std::string& path,
                 {Field{"path", path}, Field{"size", "1024"}});
 }
 
-// Пределы, при которых Evict не удаляет ничего: так проверяется всё, что
-// не про него.
-EvictionLimits NoEviction() {
-    EvictionLimits limits;
-    limits.max_processes = 100000;
-    limits.max_files = 100000;
-    limits.max_idle_ms = 0;
-    return limits;
-}
-
 }  // namespace
 
 // ---------------------------------------------------------------------------
@@ -72,7 +58,6 @@ TEST_CASE("повторный старт номера перезаписывае
     // Ключ записи — номер. Второй process_start с тем же номером не заводит
     // вторую запись, а обновляет первую: так было на векторе, так и осталось.
     EntityModel model;
-    model.SetLimits(NoEviction());
 
     model.Observe(Start("1042", "880", "wscript.exe", 1000));
     model.Observe(Make("process_end", "1042", 1800, {Field{"exit", "0"}}));
@@ -88,27 +73,6 @@ TEST_CASE("повторный старт номера перезаписывае
     CHECK(current->alive);
 }
 
-TEST_CASE("запись помнит время последнего события о ней") {
-    EntityModel model;
-    model.SetLimits(NoEviction());
-
-    model.Observe(Start("1042", "880", "cmd.exe", 1000));
-    model.Observe(Write("1042", "C:\\Temp\\a.js", 3000));
-    model.Observe(Start("1101", "1042", "wscript.exe", 5000));
-
-    CHECK(model.last_seen().ms == 5000);
-
-    const ProcessRecord* writer = model.FindProcess("1042");
-    REQUIRE(writer != nullptr);
-    // Запись в файл — событие с номером 1042, оно и было последним о нём.
-    // Старт ребёнка номер 1042 называет только в поле ppid, и это не в счёт.
-    CHECK(writer->last_seen.ms == 3000);
-
-    const FileRecord* file = model.FindFile("C:\\Temp\\a.js");
-    REQUIRE(file != nullptr);
-    CHECK(file->last_seen.ms == 3000);
-}
-
 // ---------------------------------------------------------------------------
 // Порядок, которого у словаря нет
 // ---------------------------------------------------------------------------
@@ -118,7 +82,6 @@ TEST_CASE("поддерево упорядочено по времени ста�
     // поддерева получается порядок действий в плане реагирования. Значит
     // порядок здесь обязан быть задан, а не унаследован от реализации.
     EntityModel model;
-    model.SetLimits(NoEviction());
 
     // Номера нарочно идут против времени: сортировка по номеру вместо
     // времени старта дала бы обратный порядок.
@@ -137,7 +100,6 @@ TEST_CASE("поддерево упорядочено по времени ста�
 
 TEST_CASE("дети идут раньше внуков, при равном старте — по номеру") {
     EntityModel model;
-    model.SetLimits(NoEviction());
 
     model.Observe(Start("500", "4", "svchost.exe", 900));
     model.Observe(Start("700", "500", "b.exe", 2000));
@@ -155,7 +117,6 @@ TEST_CASE("дети идут раньше внуков, при равном ст
 
 TEST_CASE("файлы процесса упорядочены по пути") {
     EntityModel model;
-    model.SetLimits(NoEviction());
 
     model.Observe(Make("file_create", "1042", 1000,
                        {Field{"path", "C:\\Temp\\z.js"}}));
@@ -176,7 +137,6 @@ TEST_CASE("при равном времени записи связка выби
     // то есть порядок событий; теперь порядка обхода нет вообще, и правило
     // приходится назвать.
     EntityModel model;
-    model.SetLimits(NoEviction());
 
     // Шесть файлов с одним временем записи, и все названы в командной строке.
     // Решение без правила ничьей вернёт тот, что попался при обходе словаря

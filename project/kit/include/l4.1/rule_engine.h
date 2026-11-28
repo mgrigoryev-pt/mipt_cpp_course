@@ -83,13 +83,6 @@ class RuleEngine {
     std::size_t ProcessEvent(const Event& event,
                              std::vector<const IRule*>* fired);
 
-    // ЗАНЯТИЕ 4.1. Раздать тик правилам.
-    //
-    // Движок и здесь не знает, что правила с ним делают: у одних состояние
-    // есть, у других нет, и решает это каждое само. Ровно то же стирание
-    // различий, что у Check, — просто в другую сторону.
-    void OnTick(Timestamp now);
-
     std::size_t size() const { return rules_.size(); }
     std::size_t sink_count() const { return sinks_.size(); }
 
