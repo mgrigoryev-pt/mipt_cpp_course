@@ -25,9 +25,8 @@ section {
 3. `std::span` (C++20)
 4. `std::optional` (C++17)
 5. `std::expected` (C++23)
-6. Третий подход и выбор между ними
-7. Ошибки на границе с C-API
-8. `std::error_code`
+6. `std::error_code`
+7. Третий подход и выбор между ними
 
 ---
 <!-- header: 1. Зачем нам эти типы -->
@@ -42,14 +41,6 @@ section {
 - «функция может вернуть либо результат, либо ошибку» — `expected`
 
 ---
-
-## Обработка ошибок как отдельная тема
-
-Последняя часть лекции — про **обработку ошибок**. К этому моменту в распоряжении три конкурирующих механизма: коды возврата, исключения и result-типы.
-
-Разберём, чем они отличаются и как переводить чужие коды возврата в `expected` на границе с C-API.
-
----
 <!-- header: 2. std::string_view -->
 
 # 2. `std::string_view`
@@ -58,9 +49,7 @@ section {
 
 ```cpp
 size_t count_dots(const std::string& s) {
-    size_t result = 0;
-    for (char c : s) if (c == '.') ++result;
-    return result;
+    return std::count(s.begin(), s.end(), '.');
 }
 
 int main() {
@@ -106,9 +95,7 @@ Event parse(const std::string& line);   // и внутри ещё substr'ы
 #include <string_view>
 
 size_t count_dots(std::string_view s) {
-    size_t result = 0;
-    for (char c : s) if (c == '.') ++result;
-    return result;
+    return std::count(s.begin(), s.end(), '.');
 }
 
 int main() {
@@ -179,7 +166,9 @@ void print(const Container& c);         // принимает что угодн�
 #include <span>
 
 void print(std::span<const int> s) {
-    for (int x : s) std::cout << x << ' ';
+    for (int x : s) {
+        std::cout << x << ' ';
+    }
 }
 ```
 
@@ -270,7 +259,7 @@ if (auto x = parse_int("42")) {
 
 ## Что внутри `optional<T>`
 
-Буфер под `T` плюс флаг: значение конструируется прямо в буфере через **placement new**.
+Буфер под `T` плюс флаг: значение конструируется прямо в буфере, без аллокации.
 
 ![width:900px](img/optional-layout.svg)
 
@@ -379,9 +368,29 @@ if (!x) {
 К C++23 эта идея созрела достаточно, чтобы войти в стандарт. Если ваш проект на C++20 — обычно используют `tl::expected`.
 
 ---
-<!-- header: 6. Подходы к обработке ошибок -->
+<!-- header: 6. std::error_code -->
 
-# 6. Третий подход и выбор между ними
+# 6. `std::error_code`
+
+Параллельно с исключениями и `expected` в стандартной библиотеке есть **`std::error_code`** — лёгкий объект с **категорией** и **кодом** ошибки.
+
+```cpp
+#include <filesystem>
+
+std::error_code ec;
+std::filesystem::create_directory("/path", ec);  // не бросает, пишет в ec
+if (ec) {
+    std::cerr << ec.message();   // человекочитаемое описание
+    std::cerr << ec.value();     // числовой код
+}
+```
+
+Используется там, где исключения не подходят: `std::filesystem`, асинхронные API. По духу — типизированный `errno`. Подробный разбор в курс не входит.
+
+---
+<!-- header: 7. Подходы к обработке ошибок -->
+
+# 7. Третий подход и выбор между ними
 
 На лекции 3 мы разобрали два механизма: **код возврата** и **исключения**. Теперь у нас появился третий — **result-типы** (`optional`, `expected`).
 
@@ -460,96 +469,6 @@ if (!parsed) return std::unexpected(parsed.error());
 ![width:900px](img/error-layers.svg)
 
 ---
-<!-- header: 7. Ошибки на границе с C-API -->
-
-# 7. Ошибки на границе с C-API
-
-Типичная C-библиотека возвращает перечислимый статус, а результат кладёт в out-параметр:
-
-```c
-typedef enum {
-    LIB_OK = 0,
-    LIB_ERR_BAD_HANDLE = 1,
-    LIB_ERR_NOT_FOUND = 2,
-    LIB_ERR_IO = 3
-} status_t;
-
-status_t lib_get_value(handle_t* h, int id, value_t* out);
-```
-
-Результат и признак успеха разъехались, и статус легко проигнорировать: вызов без проверки компилируется молча.
-
----
-
-## Тонкая обёртка над C-функцией
-
-```cpp
-enum class Error { BadHandle, NotFound, Io, Unknown };
-
-[[nodiscard]] std::expected<Value, Error> get_value(handle_t* h, int id) {
-    value_t raw{};
-    switch (lib_get_value(h, id, &raw)) {
-        case LIB_OK:             return Value{raw.id, raw.payload};
-        case LIB_ERR_BAD_HANDLE: return std::unexpected(Error::BadHandle);
-        case LIB_ERR_NOT_FOUND:  return std::unexpected(Error::NotFound);
-        case LIB_ERR_IO:         return std::unexpected(Error::Io);
-    }
-    return std::unexpected(Error::Unknown);
-}
-```
-
----
-
-## Граница: ниже статус, выше `expected`
-
-![width:900px](img/c-api-boundary.svg)
-
-Обёртка не делает ничего, кроме перевода статуса в `Error`. Дальше по коду `status_t` уже не встречается.
-
----
-
-## Цепочка вызовов через `and_then` / `or_else`
-
-```cpp
-return get_value(h, id)
-    .and_then(to_score)     // выполнится только при успехе
-    .or_else(fallback)      // выполнится только при ошибке
-    .value_or(-1.0);
-```
-
-![width:840px](img/monadic-chain.svg)
-
----
-
-## Правила для обёрток над C
-
-- **`[[nodiscard]]` на обёртке** — результат нельзя молча выбросить.
-- **Статус не теряется** — каждому коду библиотеки соответствует значение `Error`, на неизвестные есть `Error::Unknown`.
-- **Один слой — один механизм** — обёртка полностью скрывает `status_t`, наружу выходит только `expected`.
-
-Так устроена любая обёртка над системной или сторонней C-библиотекой — например над библиотекой, отдающей поток событий с машины.
-
----
-<!-- header: 8. std::error_code -->
-
-# 8. `std::error_code`
-
-Параллельно с исключениями и `expected` в стандартной библиотеке есть **`std::error_code`** — лёгкий объект с **категорией** и **кодом** ошибки.
-
-```cpp
-#include <filesystem>
-
-std::error_code ec;
-std::filesystem::create_directory("/path", ec);  // не бросает, пишет в ec
-if (ec) {
-    std::cerr << ec.message();   // человекочитаемое описание
-    std::cerr << ec.value();     // числовой код
-}
-```
-
-Используется там, где исключения не подходят: `std::filesystem`, асинхронные API. По духу — типизированный `errno`. Подробный разбор в курс не входит.
-
----
 <!-- header: Итоги -->
 
 # Итоги лекции
@@ -557,9 +476,8 @@ if (ec) {
 - **`string_view` / `span`** — невладеющие view для аргументов функций. Следите за временем жизни источника.
 - **`optional`** — значение или ничего; для функций «может не вернуть».
 - **`expected`** — значение или ошибка; современный способ возвращать результат из библиотечного API.
-- **Три подхода к ошибкам** — коды возврата, исключения, result-типы. Внутри слоя — последовательно один.
-- **Граница с C-API** — статус C-библиотеки переводится в `expected` в тонкой `[[nodiscard]]`-обёртке.
 - **`error_code`** — есть, используется в системных API.
+- **Три подхода к ошибкам** — коды возврата, исключения, result-типы. Внутри слоя — последовательно один.
 
 ---
 

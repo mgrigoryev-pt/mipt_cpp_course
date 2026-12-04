@@ -57,7 +57,7 @@ npx @marp-team/marp-cli lectures/01/slides.md --pdf
 | 11 | Move-семантика: `std::move`, value categories, правило пяти и нуля, RVO |
 | 12 | `auto` и `decltype`: правила вывода, structured bindings, `decltype(auto)` |
 | 13 | Итераторы, стандартные контейнеры, алгоритмы |
-| 14 | `string_view`, `span`, `optional`, `expected`, обработка ошибок, граница с C-API |
+| 14 | `string_view`, `span`, `optional`, `expected`, `error_code`, обработка ошибок |
 | 15 | Повторение пройденного |
 
 Порядок не случаен: классы идут одним цельным блоком (4–7), шаблоны — другим

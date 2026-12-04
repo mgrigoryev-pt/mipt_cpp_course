@@ -585,6 +585,5 @@ auto evens = v | std::views::filter([](int x) { return x % 2 == 0; });
 
 - `std::string_view`, `std::span` — view на чужие данные
 - `std::optional`, `std::expected`
-- Третий подход к ошибкам и сравнение всех трёх (после лекции 3)
-- Ошибки на границе с C-API: коды возврата в `std::expected`
 - `std::error_code` (упоминание)
+- Третий подход к ошибкам и сравнение всех трёх (после лекции 3)

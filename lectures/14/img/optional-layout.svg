@@ -19,7 +19,7 @@
   <text x="375" y="138" font-size="20" text-anchor="middle" fill="#ffffff"
         font-family="Consolas, Roboto Mono, monospace">true</text>
 
-  <text x="40" y="196" font-size="16" fill="#80828c">значение создано placement new прямо в буфере</text>
+  <text x="40" y="196" font-size="16" fill="#80828c">значение создано прямо в буфере</text>
 
   <!-- пусто -->
   <text x="570" y="52" font-size="19" fill="#dbdfe6">пусто (nullopt)</text>
