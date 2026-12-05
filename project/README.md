@@ -247,7 +247,7 @@ cmake --build --preset windows --target format
 | `l3.2` | `alert_sink.h`, `detection.h`, `edr_handle.h`, `entity_model.h`, `file_stream.h` | пять файлов |
 | `l3.3` | `copy_stats.h`, `response.h` | восемь файлов |
 | `l4.1` | — | четыре файла |
-| `l4.2` | `os_error.h`, `rule_loader.h` | `event.h`, `os_handle.h`, `parse.h` |
+| `l4.2` | `os_error.h` | `os_handle.h` |
 
 Две вещи в этой таблице стоит заметить заранее.
 
