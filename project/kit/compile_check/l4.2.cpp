@@ -1,8 +1,7 @@
 // Заготовки занятия 4.2. См. l1.2.cpp.
 //
-// Границы заворачиваются в std::expected: появились os_error.h и загрузчик
-// правил из файла. Конструктор OsHandle уехал в приватные, наружу торчит
-// статическая фабрика.
+// Граница заворачивается в std::expected: появился os_error.h. Конструктор
+// OsHandle уехал в приватные, наружу торчит статическая фабрика.
 
 #include "alert_sink.h"
 #include "combinators.h"
@@ -23,6 +22,4 @@
 #include "ring_buffer.h"
 #include "rule.h"
 #include "rule_engine.h"
-#include "rule_loader.h"
-#include "rule_text.h"
 #include "rules.h"
