@@ -65,7 +65,6 @@
 #include <format>
 #include <ostream>
 #include <string>
-#include <string_view>
 #include <vector>
 
 namespace nano_edr {
@@ -115,13 +114,7 @@ enum class EventType {
 };
 
 // Разбор. Неизвестная строка даёт kOther, а не отказ.
-// ЗАНЯТИЕ 4.2. Принимает string_view, а не строку, и причина
-// в загрузчике правил: он режет текст конфигурации на string_view
-// и спрашивает тип события от куска этого текста. Заводить ради
-// одного сравнения std::string было бы аллокацией на каждое условие
-// в файле. Всё остальное в этом заголовке владеет своими строками
-// по-прежнему.
-EventType EventTypeFromString(std::string_view type);
+EventType EventTypeFromString(const std::string& type);
 
 // Части события, как их дал разбор строки. Агрегат без обещаний.
 struct EventParts {

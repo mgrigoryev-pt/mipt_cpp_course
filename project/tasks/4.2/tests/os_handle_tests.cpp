@@ -9,12 +9,10 @@
 // об ошибке, и она заранее известна — набор 2.1 подключается на 4.2
 // без своего файла обёртки.
 //
-// Double free — UB, и без санитайзера тест
-// ловит его только случайно: на Windows процесс обычно падает с повреждением
-// кучи (0xc0000374), но обещать это никто не может. Под -fsanitize=address
-// отчёт приходит всегда и со стеком до деструктора, поэтому прогон под ASan
-// здесь не формальность. Случается двойной os_free уже в первом успешном
-// Open: фабрика возвращает объект перемещением.
+// Double free — UB. На Windows процесс при нём обычно падает с повреждением
+// кучи (0xc0000374); под -fsanitize=address отчёт приходит всегда и со стеком
+// до деструктора. Случается двойной os_free уже в первом успешном Open:
+// фабрика возвращает объект перемещением.
 
 #include <string>
 #include <type_traits>
@@ -82,22 +80,37 @@ TEST_CASE("несуществующий файл — ошибка, а не ис�
 }
 
 TEST_CASE("на исправном журнале Open даёт значение") {
-    // Освобождение проверяет не этот тест, а санитайзер: под -fsanitize=address
-    // незакрытый хендл виден как утечка.
     auto handle = OsHandle::Open(ScenarioPath("clean_office.log"));
     REQUIRE(handle.has_value());
 }
 
 TEST_CASE("перемещение не освобождает хендл дважды") {
     // Самая дорогая ошибка этого занятия: move-конструктор, забывший
-    // обнулить источник. Надёжно её видит санитайзер, поэтому случай
-    // существует ради прогона под ASan.
+    // обнулить источник. Тогда os_free зовётся дважды — в деструкторе
+    // источника и в деструкторе приёмника.
     auto opened = OsHandle::Open(ScenarioPath("clean_office.log"));
     REQUIRE(opened.has_value());
 
     OsHandle moved(std::move(*opened));
-    OsHandle assigned(std::move(moved));
+    OsHandle again(std::move(moved));
     CHECK(true);
+}
+
+TEST_CASE("после присваивания приёмник работает, источник пуст") {
+    // Move-присваивание: приёмник освобождает свой хендл, забирает чужой,
+    // источник остаётся без хендла. Забытое обнуление — тот же double free.
+    auto first = OsHandle::Open(ScenarioPath("clean_office.log"));
+    auto second = OsHandle::Open(ScenarioPath("clean_build.log"));
+    REQUIRE(first.has_value());
+    REQUIRE(second.has_value());
+
+    OsHandle target(std::move(*first));
+    target = std::move(*second);
+
+    int seen = 0;
+    REQUIRE(target.Subscribe(&CountingCallback, &seen).has_value());
+    REQUIRE(target.Start().has_value());
+    target.Stop();
 }
 
 TEST_CASE("подписка, старт и ожидание доводят поток до конца") {

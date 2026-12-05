@@ -1,8 +1,8 @@
 # Тесты, выдаваемые на занятии 4.2.
 #
-# Две группы: фабрика границы с std::expected и загрузчик правил с номерами
-# строк. Первая трогает границу — ей нужен настоящий сценарий, путь
-# передаётся сборкой. Подключение — см. постановку занятия.
+# Программа с тестами обёртки над границей и один запуск агента на сценарии
+# без журнала. Тесты обёртки трогают границу — им нужен настоящий сценарий,
+# путь к нему передаётся сборкой. Подключение — см. постановку занятия.
 #
 # Правьте этот файл, только если понимаете, зачем: он же прогоняется при сдаче.
 
@@ -22,8 +22,7 @@ get_filename_component(NANO_EDR_KIT_ROOT "${CMAKE_CURRENT_LIST_DIR}/../../.." AB
 
 add_executable(task4_2_tests
     ${NANO_EDR_KIT_ROOT}/tests/doctest_main.cpp
-    ${CMAKE_CURRENT_LIST_DIR}/os_handle_tests.cpp
-    ${CMAKE_CURRENT_LIST_DIR}/rule_loader_tests.cpp)
+    ${CMAKE_CURRENT_LIST_DIR}/os_handle_tests.cpp)
 
 target_include_directories(task4_2_tests PRIVATE
     ${NANO_EDR_KIT_ROOT}/tests/third_party)
@@ -41,3 +40,46 @@ if(NOT MSVC)
 endif()
 
 add_test(NAME task4_2 COMMAND task4_2_tests)
+
+# ---------------------------------------------------------------------------
+# Запуск агента: источник не открылся
+# ---------------------------------------------------------------------------
+#
+# Сценарий, в котором секция [edr] исправна, а журнала событий нет: os_init
+# отказывает, и агент обязан сказать об этом и завершиться с кодом 1, а не
+# упасть. Сценарий пишется в каталог сборки, чтобы прогон ничего не оставлял
+# в проекте.
+if(NOT DEFINED NANO_EDR_AGENT)
+    if(TARGET nano-edr)
+        set(NANO_EDR_AGENT nano-edr)
+    else()
+        set(NANO_EDR_AGENT nano_edr)
+    endif()
+endif()
+
+if(TARGET ${NANO_EDR_AGENT})
+    set(NANO_EDR_NO_JOURNAL ${CMAKE_CURRENT_BINARY_DIR}/no_journal.cfg)
+    file(WRITE ${NANO_EDR_NO_JOURNAL}
+        "[sim]\n"
+        "events   = no_such_journal.log\n"
+        "delivery = inline\n"
+        "speed    = instant\n"
+        "self_pid = 4242\n"
+        "seed     = 1\n"
+        "report   = no_journal.report.txt\n"
+        "\n"
+        "[edr]\n"
+        "out = no_journal.detections.txt\n"
+        "\n"
+        "[agent]\n"
+        "quarantine_dir = C:\\quarantine\n")
+
+    add_test(NAME task4_2.no_journal
+             COMMAND ${CMAKE_COMMAND}
+                     -DEXE=$<TARGET_FILE:${NANO_EDR_AGENT}>
+                     -DCODE=1
+                     -DARG1=--quiet
+                     -DARG2=${NANO_EDR_NO_JOURNAL}
+                     -P ${NANO_EDR_KIT_ROOT}/tasks/3.3/tests/run_agent.cmake)
+    set_tests_properties(task4_2.no_journal PROPERTIES TIMEOUT 60)
+endif()
