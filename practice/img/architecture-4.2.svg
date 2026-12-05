@@ -88,6 +88,11 @@
   <text x="905" y="264" font-size="12" fill="#80828c"
         font-family="Consolas, Roboto Mono, monospace">OutcomeText</text>
 
+  <!-- Responder → OsHandle -->
+  <polyline points="790,236 790,262 640,262 640,284" fill="none" stroke="#dbdfe6" stroke-width="2" marker-end="url(#flow)"/>
+  <text x="715" y="255" font-size="12" text-anchor="middle" fill="#80828c"
+        font-family="Consolas, Roboto Mono, monospace">Kill, MoveFile, …</text>
+
   <!-- ================= тесты ================= -->
   <rect x="40" y="290" width="230" height="110" fill="none" stroke="#80828c" stroke-width="1.5"/>
   <text x="155" y="316" font-size="14" text-anchor="middle" fill="#80828c">выданные тесты</text>
@@ -96,9 +101,10 @@
   <text x="56" y="366" font-size="12" fill="#5c5e66">фабрика, перемещение,</text>
   <text x="56" y="382" font-size="12" fill="#5c5e66">виды отказа</text>
 
-  <!-- тесты → OsHandle -->
+  <!-- тесты → OsHandle; main → OsHandle вливается в ту же стрелку -->
+  <polyline points="270,226 290,226 290,345" fill="none" stroke="#dbdfe6" stroke-width="2"/>
   <line x1="270" y1="345" x2="344" y2="345" stroke="#dbdfe6" stroke-width="2" marker-end="url(#flow)"/>
-  <text x="307" y="337" font-size="12" text-anchor="middle" fill="#80828c"
+  <text x="318" y="337" font-size="12" text-anchor="middle" fill="#80828c"
         font-family="Consolas, Roboto Mono, monospace">Open</text>
 
   <!-- ================= OsHandle ================= -->
