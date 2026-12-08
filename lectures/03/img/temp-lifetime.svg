@@ -28,10 +28,10 @@
   <text x="40" y="278" font-size="17" fill="#dbdfe6">продление есть: временный живёт</text>
   <text x="40" y="302" font-size="17" fill="#dbdfe6">столько же, сколько сама ссылка</text>
 
-  <!-- через поле -->
+  <!-- через функцию -->
   <text x="570" y="54" font-size="18" fill="#dbdfe6"
-        font-family="Consolas, Roboto Mono, monospace">Wrapper w{ make() };</text>
-  <text x="570" y="88" font-size="15" fill="#80828c">ссылка попадает в поле через конструктор</text>
+        font-family="Consolas, Roboto Mono, monospace">const std::string&amp; r = Pass(make());</text>
+  <text x="570" y="88" font-size="15" fill="#80828c">временный привязан к параметру функции</text>
 
   <rect x="590" y="140" width="120" height="36" fill="rgba(255,138,138,0.08)"
         stroke="#ff8a8a" stroke-width="2"/>
@@ -39,8 +39,8 @@
         stroke-width="1.5" stroke-dasharray="7 6"/>
   <text x="900" y="165" font-size="16" text-anchor="middle" fill="#ff2020">уже разрушен</text>
 
-  <text x="742" y="118" font-size="17" text-anchor="middle" fill="#dbdfe6"
-        font-family="Consolas, Roboto Mono, monospace">w.s</text>
+  <text x="752" y="118" font-size="17" text-anchor="middle" fill="#dbdfe6"
+        font-family="Consolas, Roboto Mono, monospace">r</text>
   <line x1="762" y1="126" x2="792" y2="146" stroke="#ff2020" stroke-width="2.5"
         stroke-dasharray="7 5" marker-end="url(#red)"/>
 
@@ -51,5 +51,5 @@
   <text x="980" y="230" font-size="14" text-anchor="middle" fill="#5c5e66">конец блока</text>
 
   <text x="570" y="278" font-size="17" fill="#dbdfe6">продления нет: временный умер</text>
-  <text x="570" y="302" font-size="17" fill="#ff2020">поле w.s висячее сразу после строки</text>
+  <text x="570" y="302" font-size="17" fill="#ff2020">ссылка r висячая сразу после строки</text>
 </svg>
