@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 410" width="1060" height="410"
+     font-family="Golos Text, Segoe UI, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="light" markerWidth="11" markerHeight="11" refX="10" refY="4.5"
+            orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0,0 L11,4.5 L0,9 z" fill="#dbdfe6"/>
+    </marker>
+  </defs>
+
+  <rect x="1" y="1" width="1058" height="408" rx="16" fill="#0b0b0d" stroke="#26262b"/>
+
+  <text x="40" y="50" font-size="15" fill="#80828c">кадры вызовов</text>
+
+  <!-- main -->
+  <rect x="40" y="66" width="560" height="50" fill="rgba(255,255,255,0.05)"
+        stroke="#dbdfe6" stroke-width="1.5"/>
+  <text x="56" y="98" font-size="17" fill="#dbdfe6"
+        font-family="Consolas, Roboto Mono, monospace">main()</text>
+  <text x="584" y="97" font-size="15" text-anchor="end" fill="#dbdfe6"
+        font-family="Consolas, Roboto Mono, monospace">catch (const std::exception&amp;)</text>
+
+  <!-- Collector::poll -->
+  <rect x="90" y="126" width="510" height="50" fill="rgba(255,255,255,0.05)"
+        stroke="#dbdfe6" stroke-width="1.5"/>
+  <text x="106" y="158" font-size="17" fill="#dbdfe6"
+        font-family="Consolas, Roboto Mono, monospace">Collector::poll()</text>
+  <text x="584" y="157" font-size="15" text-anchor="end" fill="#dbdfe6"
+        font-family="Consolas, Roboto Mono, monospace">rethrow_exception(failure_)</text>
+
+  <!-- lib_poll: кадр C -->
+  <rect x="140" y="186" width="460" height="50" fill="none"
+        stroke="#5c5e66" stroke-width="1.5" stroke-dasharray="7 6"/>
+  <text x="156" y="218" font-size="17" fill="#80828c"
+        font-family="Consolas, Roboto Mono, monospace">lib_poll()</text>
+  <text x="584" y="217" font-size="15" text-anchor="end" fill="#80828c">код на C: раскрутки не знает</text>
+
+  <!-- trampoline -->
+  <rect x="190" y="246" width="410" height="50" fill="rgba(255,255,255,0.05)"
+        stroke="#dbdfe6" stroke-width="1.5"/>
+  <text x="206" y="278" font-size="17" fill="#dbdfe6"
+        font-family="Consolas, Roboto Mono, monospace">trampoline()</text>
+  <text x="584" y="277" font-size="15" text-anchor="end" fill="#dbdfe6"
+        font-family="Consolas, Roboto Mono, monospace">noexcept, catch (...)</text>
+
+  <!-- on_event -->
+  <rect x="240" y="306" width="360" height="50" fill="rgba(255,255,255,0.05)"
+        stroke="#dbdfe6" stroke-width="1.5"/>
+  <text x="256" y="338" font-size="17" fill="#dbdfe6"
+        font-family="Consolas, Roboto Mono, monospace">on_event()</text>
+  <text x="584" y="337" font-size="15" text-anchor="end" fill="#ff2020"
+        font-family="Consolas, Roboto Mono, monospace">throw invalid_argument</text>
+
+  <!-- 1: раскрутка до трамплина -->
+  <line x1="632" y1="336" x2="632" y2="276" stroke="#dbdfe6" stroke-width="2.5"
+        marker-end="url(#light)"/>
+  <text x="660" y="337" font-size="17" fill="#dbdfe6">1. раскрутка до catch в трамплине</text>
+  <text x="660" y="277" font-size="17" fill="#dbdfe6">исключение запомнено в failure_</text>
+
+  <!-- 2: библиотека возвращает управление -->
+  <text x="660" y="210" font-size="17" fill="#80828c">2. трамплин вернул 1: разбор остановлен</text>
+  <text x="660" y="232" font-size="15" fill="#ff2020">без catch — раскрутка сквозь C: UB</text>
+
+  <!-- 3: бросок уже на стороне C++ -->
+  <line x1="632" y1="156" x2="632" y2="96" stroke="#dbdfe6" stroke-width="2.5"
+        marker-end="url(#light)"/>
+  <text x="660" y="157" font-size="17" fill="#dbdfe6">3. бросок заново, кадры только C++</text>
+  <text x="660" y="97" font-size="17" fill="#dbdfe6">управление уходит в catch</text>
+
+  <text x="40" y="390" font-size="17" fill="#dbdfe6">исключение ловится до границы C и бросается снова, когда граница позади</text>
+</svg>

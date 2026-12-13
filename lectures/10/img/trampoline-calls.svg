@@ -1,0 +1,163 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 630" width="1060" height="630"
+     font-family="Golos Text, Segoe UI, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="light" markerWidth="11" markerHeight="11" refX="10" refY="4.5"
+            orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0,0 L11,4.5 L0,9 z" fill="#dbdfe6"/>
+    </marker>
+    <marker id="pink" markerWidth="11" markerHeight="11" refX="10" refY="4.5"
+            orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0,0 L11,4.5 L0,9 z" fill="#ff8a8a"/>
+    </marker>
+    <marker id="grey" markerWidth="11" markerHeight="11" refX="10" refY="4.5"
+            orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0,0 L11,4.5 L0,9 z" fill="#80828c"/>
+    </marker>
+  </defs>
+
+  <rect x="1" y="1" width="1058" height="628" rx="16" fill="#0b0b0d" stroke="#26262b"/>
+
+  <text x="40" y="38" font-size="15" fill="#80828c">одно адресное пространство процесса, адреса условные</text>
+  <text x="1020" y="38" font-size="15" text-anchor="end" fill="#80828c">белая стрелка — вызов, розовая — переход по адресу</text>
+
+  <!-- ===== программа ===== -->
+  <rect x="40" y="54" width="980" height="160" rx="8" fill="none" stroke="#3a3a40" stroke-width="1.5"/>
+  <text x="60" y="82" font-size="18" fill="#dbdfe6">программа: наш код и наши данные</text>
+
+  <!-- c1: subscribe -->
+  <rect x="60" y="98" width="168" height="96" fill="rgba(255,255,255,0.05)" stroke="#dbdfe6" stroke-width="1.5"/>
+  <text x="144" y="120" font-size="13" text-anchor="middle" fill="#80828c">код · <tspan font-family="Consolas, Roboto Mono, monospace">0x401100</tspan></text>
+  <text x="144" y="151" font-size="17" text-anchor="middle" fill="#ffffff"
+        font-family="Consolas, Roboto Mono, monospace">subscribe()</text>
+  <text x="144" y="177" font-size="14" text-anchor="middle" fill="#80828c">метод Collector</text>
+
+  <!-- c2: main -->
+  <rect x="253" y="98" width="168" height="96" fill="rgba(255,255,255,0.05)" stroke="#dbdfe6" stroke-width="1.5"/>
+  <text x="337" y="120" font-size="13" text-anchor="middle" fill="#80828c">код · <tspan font-family="Consolas, Roboto Mono, monospace">0x401000</tspan></text>
+  <text x="337" y="151" font-size="17" text-anchor="middle" fill="#ffffff"
+        font-family="Consolas, Roboto Mono, monospace">main()</text>
+  <text x="337" y="177" font-size="14" text-anchor="middle" fill="#80828c">создаёт collector</text>
+
+  <!-- c3: trampoline -->
+  <rect x="446" y="98" width="168" height="96" fill="rgba(255,255,255,0.05)" stroke="#dbdfe6" stroke-width="1.5"/>
+  <text x="530" y="120" font-size="13" text-anchor="middle" fill="#ff8a8a">код · <tspan font-family="Consolas, Roboto Mono, monospace">0x401230</tspan></text>
+  <text x="530" y="151" font-size="17" text-anchor="middle" fill="#ffffff"
+        font-family="Consolas, Roboto Mono, monospace">trampoline</text>
+  <text x="530" y="177" font-size="14" text-anchor="middle" fill="#80828c">static, без this</text>
+
+  <!-- c4: on_event -->
+  <rect x="639" y="98" width="168" height="96" fill="rgba(255,255,255,0.05)" stroke="#dbdfe6" stroke-width="1.5"/>
+  <text x="723" y="120" font-size="13" text-anchor="middle" fill="#80828c">код · <tspan font-family="Consolas, Roboto Mono, monospace">0x4012a0</tspan></text>
+  <text x="723" y="151" font-size="17" text-anchor="middle" fill="#ffffff"
+        font-family="Consolas, Roboto Mono, monospace">on_event()</text>
+  <text x="723" y="177" font-size="14" text-anchor="middle" fill="#80828c">метод Collector</text>
+
+  <!-- c5: объект -->
+  <rect x="832" y="98" width="168" height="96" fill="rgba(255,255,255,0.05)" stroke="#dbdfe6" stroke-width="1.5"/>
+  <text x="916" y="120" font-size="13" text-anchor="middle" fill="#ff8a8a">данные · <tspan font-family="Consolas, Roboto Mono, monospace">0x2a5d10</tspan></text>
+  <text x="916" y="151" font-size="17" text-anchor="middle" fill="#ffffff"
+        font-family="Consolas, Roboto Mono, monospace">collector</text>
+  <text x="916" y="177" font-size="14" text-anchor="middle" fill="#80828c">единственный объект</text>
+
+  <!-- main зовёт subscribe -->
+  <line x1="253" y1="146" x2="236" y2="146" stroke="#dbdfe6" stroke-width="2.5" marker-end="url(#light)"/>
+
+  <!-- 4: trampoline -> on_event -->
+  <line x1="614" y1="146" x2="631" y2="146" stroke="#dbdfe6" stroke-width="2.5" marker-end="url(#light)"/>
+  <circle cx="626" cy="240" r="12" fill="#dbdfe6"/>
+  <text x="626" y="245" font-size="14" text-anchor="middle" fill="#0b0b0d" font-weight="bold">4</text>
+  <line x1="626" y1="228" x2="626" y2="152" stroke="#dbdfe6" stroke-width="1" stroke-dasharray="3 3"/>
+
+  <!-- this у on_event указывает на collector -->
+  <line x1="807" y1="170" x2="824" y2="170" stroke="#ff8a8a" stroke-width="2.5" marker-end="url(#pink)"/>
+  <text x="819" y="90" font-size="14" text-anchor="middle" fill="#ff8a8a"
+        font-family="Consolas, Roboto Mono, monospace">this</text>
+  <line x1="819" y1="95" x2="819" y2="164" stroke="#ff8a8a" stroke-width="1" stroke-dasharray="3 3"/>
+
+  <!-- ===== C-библиотека ===== -->
+  <rect x="40" y="292" width="980" height="196" rx="8" fill="none" stroke="#5c5e66"
+        stroke-width="1.5" stroke-dasharray="7 6"/>
+  <text x="723" y="320" font-size="18" text-anchor="middle" fill="#80828c">C-библиотека: её код и данные</text>
+
+  <!-- c1: lib_subscribe -->
+  <rect x="60" y="336" width="168" height="92" fill="rgba(255,255,255,0.05)" stroke="#dbdfe6" stroke-width="1.5"/>
+  <text x="144" y="358" font-size="13" text-anchor="middle" fill="#80828c">код · <tspan font-family="Consolas, Roboto Mono, monospace">0x7f3a10</tspan></text>
+  <text x="144" y="388" font-size="17" text-anchor="middle" fill="#ffffff"
+        font-family="Consolas, Roboto Mono, monospace">lib_subscribe</text>
+  <text x="144" y="413" font-size="14" text-anchor="middle" fill="#80828c">записывает cb и ctx</text>
+
+  <!-- c2: lib_poll -->
+  <rect x="253" y="336" width="168" height="92" fill="rgba(255,255,255,0.05)" stroke="#dbdfe6" stroke-width="1.5"/>
+  <text x="337" y="358" font-size="13" text-anchor="middle" fill="#80828c">код · <tspan font-family="Consolas, Roboto Mono, monospace">0x7f3a80</tspan></text>
+  <text x="337" y="388" font-size="17" text-anchor="middle" fill="#ffffff"
+        font-family="Consolas, Roboto Mono, monospace">lib_poll</text>
+  <text x="337" y="413" font-size="14" text-anchor="middle" fill="#80828c">на событие зовёт cb</text>
+
+  <!-- c3: ячейка cb -->
+  <rect x="446" y="336" width="168" height="92" fill="rgba(255,138,138,0.08)" stroke="#ff8a8a" stroke-width="2"/>
+  <text x="530" y="358" font-size="14" text-anchor="middle" fill="#dbdfe6"
+        font-family="Consolas, Roboto Mono, monospace">cb</text>
+  <text x="530" y="388" font-size="20" text-anchor="middle" fill="#ff8a8a"
+        font-family="Consolas, Roboto Mono, monospace">0x401230</text>
+  <text x="530" y="413" font-size="14" text-anchor="middle" fill="#80828c">адрес кода</text>
+
+  <!-- c5: ячейка ctx -->
+  <rect x="832" y="336" width="168" height="92" fill="rgba(255,138,138,0.08)" stroke="#ff8a8a" stroke-width="2"/>
+  <text x="916" y="358" font-size="14" text-anchor="middle" fill="#dbdfe6"
+        font-family="Consolas, Roboto Mono, monospace">ctx</text>
+  <text x="916" y="388" font-size="20" text-anchor="middle" fill="#ff8a8a"
+        font-family="Consolas, Roboto Mono, monospace">0x2a5d10</text>
+  <text x="916" y="413" font-size="14" text-anchor="middle" fill="#80828c">void*: тип неизвестен</text>
+
+  <!-- запись двух адресов при подписке -->
+  <path d="M 144 428 L 144 456 L 916 456 L 916 436" fill="none" stroke="#80828c"
+        stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#grey)"/>
+  <path d="M 530 456 L 530 436" fill="none" stroke="#80828c"
+        stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#grey)"/>
+  <text x="723" y="477" font-size="14" text-anchor="middle" fill="#80828c">при подписке: cb = &amp;trampoline, ctx = this</text>
+
+  <!-- ===== вызовы между программой и библиотекой ===== -->
+  <!-- 1: subscribe -> lib_subscribe -->
+  <line x1="144" y1="194" x2="144" y2="328" stroke="#dbdfe6" stroke-width="2.5" marker-end="url(#light)"/>
+  <circle cx="168" cy="252" r="12" fill="#dbdfe6"/>
+  <text x="168" y="257" font-size="14" text-anchor="middle" fill="#0b0b0d" font-weight="bold">1</text>
+
+  <!-- 2: main -> lib_poll -->
+  <line x1="337" y1="194" x2="337" y2="328" stroke="#dbdfe6" stroke-width="2.5" marker-end="url(#light)"/>
+  <circle cx="361" cy="252" r="12" fill="#dbdfe6"/>
+  <text x="361" y="257" font-size="14" text-anchor="middle" fill="#0b0b0d" font-weight="bold">2</text>
+
+  <!-- 3: lib_poll -> trampoline -->
+  <line x1="400" y1="336" x2="466" y2="202" stroke="#dbdfe6" stroke-width="2.5" marker-end="url(#light)"/>
+  <circle cx="452" cy="276" r="12" fill="#dbdfe6"/>
+  <text x="452" y="281" font-size="14" text-anchor="middle" fill="#0b0b0d" font-weight="bold">3</text>
+
+  <!-- cb указывает на trampoline, ctx — на collector -->
+  <line x1="530" y1="336" x2="530" y2="202" stroke="#ff8a8a" stroke-width="2.5" marker-end="url(#pink)"/>
+  <line x1="916" y1="336" x2="916" y2="202" stroke="#ff8a8a" stroke-width="2.5" marker-end="url(#pink)"/>
+
+  <!-- ===== шаги ===== -->
+  <circle cx="52" cy="523" r="12" fill="#dbdfe6"/>
+  <text x="52" y="528" font-size="14" text-anchor="middle" fill="#0b0b0d" font-weight="bold">1</text>
+  <text x="74" y="528" font-size="15" fill="#dbdfe6"
+        font-family="Consolas, Roboto Mono, monospace">lib_subscribe(&amp;trampoline, this)</text>
+  <text x="74" y="550" font-size="15" fill="#80828c">библиотека записала два числа: 0x401230 и 0x2a5d10</text>
+
+  <circle cx="52" cy="583" r="12" fill="#dbdfe6"/>
+  <text x="52" y="588" font-size="14" text-anchor="middle" fill="#0b0b0d" font-weight="bold">2</text>
+  <text x="74" y="588" font-size="15" fill="#dbdfe6"
+        font-family="Consolas, Roboto Mono, monospace">lib_poll()</text>
+  <text x="74" y="610" font-size="15" fill="#80828c">управление уходит в код библиотеки</text>
+
+  <circle cx="552" cy="523" r="12" fill="#dbdfe6"/>
+  <text x="552" y="528" font-size="14" text-anchor="middle" fill="#0b0b0d" font-weight="bold">3</text>
+  <text x="574" y="528" font-size="15" fill="#dbdfe6"
+        font-family="Consolas, Roboto Mono, monospace">cb(&amp;e, ctx)</text>
+  <text x="574" y="550" font-size="15" fill="#80828c">переход на 0x401230; 0x2a5d10 едет параметром</text>
+
+  <circle cx="552" cy="583" r="12" fill="#dbdfe6"/>
+  <text x="552" y="588" font-size="14" text-anchor="middle" fill="#0b0b0d" font-weight="bold">4</text>
+  <text x="574" y="588" font-size="15" fill="#dbdfe6"
+        font-family="Consolas, Roboto Mono, monospace">static_cast&lt;Collector*&gt;(ctx)-&gt;on_event(*e)</text>
+  <text x="574" y="610" font-size="15" fill="#80828c">тот же 0x2a5d10 снова Collector* и становится this</text>
+</svg>

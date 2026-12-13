@@ -534,6 +534,7 @@ bus.subscribe(&write_to_log);          // и обычная функция то�
 struct lib_event { int pid; const char* name; };
 
 void lib_subscribe(void (*cb)(const lib_event*, void*), void* ctx);
+void lib_poll();   // разобрать накопленные события, на каждое — cb(&e, ctx)
 ```
 
 У указателя на функцию **нет состояния** — это просто адрес кода. Поэтому контекст едет вторым параметром: библиотека вернёт `ctx` без изменений в каждый вызов колбэка (callback).
@@ -544,7 +545,7 @@ void lib_subscribe(void (*cb)(const lib_event*, void*), void* ctx);
 
 ## Трамплин
 
-**Трамплин** (trampoline) — статическая функция нужной сигнатуры (signature): приводит `ctx` обратно к типу объекта и зовёт метод. Так агент практикума подписывается на `os.h` с занятия 2.1.
+**Трамплин** (trampoline) — статическая функция нужной сигнатуры (signature): приводит `ctx` к типу объекта и зовёт метод. Так агент практикума подписан на `os.h` с занятия 2.1.
 
 ```cpp
 class Collector {
@@ -552,14 +553,24 @@ public:
     void subscribe() { lib_subscribe(&trampoline, this); }
 private:
     void on_event(const lib_event& e) { /* обычный C++-код */ }
-
     static void trampoline(const lib_event* e, void* ctx) noexcept {
         try {
             static_cast<Collector*>(ctx)->on_event(*e);
         } catch (...) { /* запомнить ошибку в объекте */ }
     }
 };
+int main() {
+    Collector collector;
+    collector.subscribe();
+    lib_poll();
+}
 ```
+
+---
+
+## Как идут вызовы
+
+![width:820px](img/trampoline-calls.svg)
 
 ---
 

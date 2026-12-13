@@ -670,7 +670,7 @@ static void trampoline(const lib_event* e, void* ctx) noexcept {
 
 ### Полный пример
 
-Настоящую библиотеку здесь имитирует пара функций: `lib_subscribe` запоминает колбэк, `lib_emit` его вызывает. Пример компилируется и запускается целиком.
+Настоящую библиотеку здесь имитирует пара функций: `lib_subscribe` запоминает колбэк, `lib_poll` отдаёт ему два заранее заготовленных события. Пример компилируется и запускается целиком.
 
 ```cpp
 #include <print>
@@ -684,6 +684,7 @@ struct lib_event {
 };
 
 void lib_subscribe(void (*cb)(const lib_event*, void*), void* ctx);
+void lib_poll();   // разобрать накопленные события, на каждое — cb(&e, ctx)
 
 // --- имитация библиотеки ---
 namespace {
@@ -696,10 +697,12 @@ void lib_subscribe(void (*cb)(const lib_event*, void*), void* ctx) {
     g_ctx = ctx;
 }
 
-void lib_emit(int pid, const char* name) {
-    lib_event e{pid, name};
-    if (g_cb != nullptr) {
-        g_cb(&e, g_ctx);
+void lib_poll() {
+    const lib_event events[] = {{1042, "svc_host"}, {1043, "backup_tool"}};
+    for (const lib_event& e : events) {
+        if (g_cb != nullptr) {
+            g_cb(&e, g_ctx);
+        }
     }
 }
 
@@ -731,9 +734,7 @@ private:
 int main() {
     EventCollector collector;
     collector.subscribe();
-
-    lib_emit(1042, "svc_host");
-    lib_emit(1043, "backup_tool");
+    lib_poll();
 
     std::print("собрано: {}\n", collector.count());
 }
@@ -752,6 +753,12 @@ int main() {
 - `trampoline` — **приватный** статический метод. Он часть реализации класса, наружу его показывать незачем, а доступ к приватному `on_event` у него есть.
 - В `ctx` уходит `this`. Всё, что нужно обработчику — поля объекта, — доступно ему как обычно.
 - Внутри `on_event` мы снова в полноценном C++: контейнеры, строки, исключения. Граница с C проходит строго по трамплину.
+
+### Как идут вызовы
+
+Тот же пример в памяти процесса: что лежит у программы, что у библиотеки и куда ведёт каждый вызов.
+
+![Две области одного адресного пространства. Сверху программа: код subscribe, main, trampoline и on_event со своими адресами и данные — объект collector по адресу 0x2a5d10. Снизу, пунктиром, C-библиотека: код lib_subscribe и lib_poll и две её ячейки данных — cb со значением 0x401230 и ctx со значением 0x2a5d10; розовые стрелки ведут из cb в trampoline и из ctx в объект. Значения в ячейках совпадают с адресами trampoline и collector. Шаги: 1 — main зовёт subscribe, тот вызывает lib_subscribe, и библиотека записывает оба адреса; 2 — main вызывает lib_poll; 3 — lib_poll переходит по адресу из cb в trampoline и передаёт ctx параметром; 4 — trampoline приводит ctx к Collector* и зовёт on_event, для которого тот же адрес становится this](img/trampoline-calls.svg)
 
 ### Подводные камни
 
