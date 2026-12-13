@@ -1,0 +1,2050 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Темы к экзамену — C++</title>
+<!--
+  Шаблон страницы тем к экзамену. Собирается tools/build_exam_topics.py
+  из cpp_course/exam/topics.md: данные вклеиваются вместо маркера в DATA
+  ниже, и страница открывается с диска без сервера. Правится этот файл,
+  а не собранный topics.html.
+-->
+<style>
+:root {
+    --bg: #000;
+    --card: #0b0b0d;
+    --card-2: #121216;
+    --border: #26262b;
+    --text: #dbdfe6;
+    --muted: #80828c;
+    --accent: #ff2020;
+    --pointer: #ff8a8a;
+    --l3: #6fd08f;
+    --l4: #f0c060;
+    --l5: #ff6b6b;
+    --hit: rgba(240, 192, 96, 0.28);
+    --mono: Consolas, "Roboto Mono", "Cascadia Mono", monospace;
+    --sans: "Golos Text", "Segoe UI", system-ui, sans-serif;
+}
+:root[data-theme="light"] {
+    --bg: #f4f5f7;
+    --card: #ffffff;
+    --card-2: #f0f1f4;
+    --border: #d9dbe1;
+    --text: #1b1d22;
+    --muted: #6b6e78;
+    --accent: #d40000;
+    --pointer: #b3261e;
+    --l3: #1f8a46;
+    --l4: #a86b00;
+    --l5: #c81e1e;
+    --hit: rgba(240, 180, 40, 0.35);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+    background: var(--bg);
+    color: var(--text);
+    font: 15px/1.5 var(--sans);
+}
+code { font-family: var(--mono); font-size: 0.92em; }
+button, input { font: inherit; color: inherit; }
+a { color: var(--pointer); }
+mark { background: var(--hit); color: inherit; border-radius: 2px; }
+
+.page { max-width: 1240px; margin: 0 auto; padding: 20px 24px 80px; }
+
+header h1 { font-size: 26px; margin: 0 0 2px; }
+header .sub { color: var(--muted); margin: 0 0 14px; }
+
+details.intro {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 16px;
+    margin-bottom: 14px;
+}
+details.intro summary { cursor: pointer; font-weight: 600; }
+details.intro p, details.intro ul { margin: 8px 0; }
+
+/* --- панель управления ------------------------------------------------- */
+.toolbar {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 18px;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 0;
+    margin-bottom: 16px;
+}
+.group { display: flex; align-items: center; gap: 6px; }
+.group .label { color: var(--muted); font-size: 13px; }
+.seg { display: inline-flex; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+.seg button {
+    background: var(--card);
+    border: 0;
+    border-right: 1px solid var(--border);
+    padding: 4px 12px;
+    cursor: pointer;
+}
+.seg button:last-child { border-right: 0; }
+.seg button.on { background: var(--card-2); box-shadow: inset 0 -2px 0 var(--accent); }
+.seg button.lvl.on[data-level="3"] { box-shadow: inset 0 -2px 0 var(--l3); }
+.seg button.lvl.on[data-level="4"] { box-shadow: inset 0 -2px 0 var(--l4); }
+.seg button.lvl.on[data-level="5"] { box-shadow: inset 0 -2px 0 var(--l5); }
+.seg button.lvl:not(.on) { color: var(--muted); }
+input[type="search"] {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 4px 10px;
+    min-width: 240px;
+}
+.btn {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 4px 12px;
+    cursor: pointer;
+}
+.btn:hover { border-color: var(--muted); }
+.counter { color: var(--muted); }
+.spacer { flex: 1; }
+
+/* --- объём по лекциям -------------------------------------------------- */
+table.matrix {
+    border-collapse: collapse;
+    width: 100%;
+    margin-bottom: 22px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    font-size: 14px;
+}
+.matrix th, .matrix td {
+    border-bottom: 1px solid var(--border);
+    padding: 4px 10px;
+    text-align: left;
+}
+.matrix th.num, .matrix td.num { text-align: center; width: 110px; }
+.matrix thead th { color: var(--muted); font-weight: 600; }
+.matrix tr.block td {
+    color: var(--muted);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    background: var(--card-2);
+}
+.matrix tr.lec { cursor: pointer; }
+.matrix tr.lec:hover td { background: var(--card-2); }
+.matrix tfoot td { font-weight: 600; }
+
+/* --- темы -------------------------------------------------------------- */
+h2.block {
+    font-size: 13px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    margin: 28px 0 8px;
+}
+section.lecture, section.level {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 16px 14px;
+    margin-bottom: 14px;
+    /* Под липкой панелью: её высота меняется, когда она переносится. */
+    scroll-margin-top: calc(var(--toolbar-h, 64px) + 8px);
+}
+.lecture > h3, .level > h3 {
+    margin: 0 0 10px;
+    font-size: 18px;
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+}
+.lecture > h3 a { font-size: 13px; font-weight: 400; }
+
+table.topics {
+    border-collapse: collapse;
+    width: 100%;
+    table-layout: fixed;
+}
+.topics th, .topics td {
+    border-top: 1px solid var(--border);
+    padding: 6px 10px;
+    vertical-align: top;
+    text-align: left;
+}
+.topics thead th {
+    border-top: 0;
+    border-bottom: 2px solid var(--border);
+    font-size: 13px;
+    color: var(--muted);
+    font-weight: 600;
+}
+.topics thead th[data-level="3"] { border-bottom-color: var(--l3); }
+.topics thead th[data-level="4"] { border-bottom-color: var(--l4); }
+.topics thead th[data-level="5"] { border-bottom-color: var(--l5); }
+.topics col.para { width: 24%; }
+.topics td.para a { color: var(--text); text-decoration: none; }
+.topics td.para a:hover { color: var(--pointer); text-decoration: underline; }
+.topics td.para .num { color: var(--muted); font-family: var(--mono); font-size: 13px; }
+.topics ul { margin: 0; padding-left: 16px; }
+.topics li { margin: 1px 0; }
+
+.level > h3 { border-bottom: 2px solid; padding-bottom: 6px; }
+.level[data-level="3"] > h3 { border-color: var(--l3); }
+.level[data-level="4"] > h3 { border-color: var(--l4); }
+.level[data-level="5"] > h3 { border-color: var(--l5); }
+.level h4 { margin: 14px 0 4px; font-size: 14px; }
+.level h4 a { color: var(--text); text-decoration: none; }
+.level ul { margin: 0; padding-left: 20px; }
+.level li { margin: 2px 0; }
+.level li .where { color: var(--muted); font-size: 12px; margin-left: 6px; }
+.level li .where a { color: var(--muted); }
+
+.lv {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 11px;
+    border-radius: 3px;
+    padding: 0 4px;
+    border: 1px solid currentColor;
+    white-space: nowrap;
+}
+.lv[data-level="3"] { color: var(--l3); }
+.lv[data-level="4"] { color: var(--l4); }
+.lv[data-level="5"] { color: var(--l5); }
+.empty { color: var(--muted); font-style: italic; padding: 20px 0; }
+
+@media (max-width: 900px) {
+    .page { padding: 12px 12px 60px; }
+    input[type="search"] { min-width: 0; width: 100%; }
+    .topics col.para { width: 30%; }
+    .topics th, .topics td { padding: 6px 6px; }
+}
+@media print {
+    :root, :root[data-theme="light"] {
+        --bg: #fff; --card: #fff; --card-2: #fff; --border: #bbb;
+        --text: #000; --muted: #555;
+    }
+    body { font-size: 11pt; }
+    .toolbar, details.intro { display: none; }
+    section.lecture, section.level { break-inside: avoid-page; }
+}
+</style>
+</head>
+<body>
+<div class="page">
+    <header>
+        <h1>Темы к экзамену</h1>
+        <p class="sub" id="sub"></p>
+    </header>
+
+    <details class="intro" open>
+        <summary>Как читать</summary>
+        <p>Всё, что нужно знать к экзамену, по четырнадцати лекциям курса.
+        Экзамен оценивается по десятибалльной шкале, и темы разбиты по тому,
+        на какую оценку их нужно знать. Столбцы накопительные: на 5–7 баллов
+        нужно знать и темы первого столбца, на 8–10 — все три.</p>
+        <ul>
+            <li><span class="lv" data-level="3">3–4 балла</span> — что это и как этим пользоваться в простом коде;</li>
+            <li><span class="lv" data-level="4">5–7 баллов</span> — почему так устроено, где подвох, что выбрать и почему;</li>
+            <li><span class="lv" data-level="5">8–10 баллов</span> — как механизм устроен внутри и как темы взаимодействуют.</li>
+        </ul>
+        <p>Строка таблицы — параграф конспекта; щелчок по нему открывает
+        этот параграф. «По уровням» показывает те же темы списком: сначала
+        всё на 3–4 балла, потом на 5–7, потом на 8–10. Таблица объёма
+        сразу под панелью ведёт к нужной лекции.</p>
+        <p>Последняя неделя курса отведена повторению. Если по какой-то теме
+        плаваете — назовите её преподавателю, и её разберут.</p>
+    </details>
+
+    <div class="toolbar">
+        <div class="group">
+            <span class="label">Показать</span>
+            <span class="seg" id="view">
+                <button data-view="lecture">по параграфам</button>
+                <button data-view="level">по уровням</button>
+            </span>
+        </div>
+        <div class="group">
+            <span class="label">Баллы</span>
+            <span class="seg" id="levels"></span>
+        </div>
+        <div class="group">
+            <input type="search" id="search" placeholder="Поиск по темам">
+        </div>
+        <span class="spacer"></span>
+        <div class="group">
+            <span class="counter" id="counter"></span>
+            <button class="btn" id="theme" title="Светлая или тёмная тема">◐</button>
+        </div>
+    </div>
+
+    <table class="matrix" id="matrix"></table>
+    <div id="list"></div>
+</div>
+
+<script>
+const DATA = {
+ "subtitle": "Программирование на языке C++ · ВШПИ МФТИ · 2026",
+ "levels": [
+  {
+   "level": 3,
+   "name": "3–4 балла"
+  },
+  {
+   "level": 4,
+   "name": "5–7 баллов"
+  },
+  {
+   "level": 5,
+   "name": "8–10 баллов"
+  }
+ ],
+ "blocks": [
+  {
+   "title": "Язык",
+   "lectures": [
+    1,
+    2,
+    3
+   ]
+  },
+  {
+   "title": "Классы",
+   "lectures": [
+    4,
+    5,
+    6,
+    7
+   ]
+  },
+  {
+   "title": "Шаблоны",
+   "lectures": [
+    8,
+    9
+   ]
+  },
+  {
+   "title": "Лямбды",
+   "lectures": [
+    10
+   ]
+  },
+  {
+   "title": "Современные механики",
+   "lectures": [
+    11,
+    12
+   ]
+  },
+  {
+   "title": "STL и практика",
+   "lectures": [
+    13,
+    14
+   ]
+  }
+ ],
+ "lectures": [
+  {
+   "n": 1,
+   "title": "Введение и базовые типы",
+   "url": "https://github.com/mgrigoryev-pt/mipt_cpp_course/blob/main/lectures/01/lecture.md",
+   "rows": [
+    {
+     "section": 3,
+     "title": "Первая программа на C++",
+     "url": "https://github.com/mgrigoryev-pt/mipt_cpp_course/blob/main/lectures/01/lecture.md#3-первая-программа-на-c",
+     "topics": {
+      "3": [
+       "Первая программа: `main`, `std::print`, компиляция"
+      ],
+      "4": [],
+      "5": []
+     }
+    },
+    {
+     "section": 4,
+     "title": "Типы и операции",
+     "url": "https://github.com/mgrigoryev-pt/mipt_cpp_course/blob/main/lectures/01/lecture.md#4-типы-и-операции",
+     "topics": {
+      "3": [
+       "Встроенные типы: целые, `bool`, `char`, числа с плавающей точкой"
+      ],
+      "4": [
+       "Размеры целых типов, типы фиксированного размера, `size_t`",
+       "Переполнение знаковых и беззнаковых целых",
+       "Числа с плавающей точкой: погрешность и сравнение",
+       "Смешивание знаковых и беззнаковых в условиях и циклах"
+      ],
+      "5": [
+       "Integral promotion и обычные арифметические преобразования"
+      ]
+     }
+    },
+    {
+     "section": 5,
+     "title": "Выражения и управляющие конструкции",
+     "url": "https://github.com/mgrigoryev-pt/mipt_cpp_course/blob/main/lectures/01/lecture.md#5-выражения-и-управляющие-конструкции",
+     "topics": {
+      "3": [
+       "Объявление и определение, область видимости"
+      ],
+      "4": [
+       "lvalue и rvalue",
+       "Префиксный и постфиксный `++`, сокращённое вычисление `&&` и `||`",
+       "`switch`: fall-through и `[[fallthrough]]`"
+      ],
+      "5": []
+     }
+    },
+    {
+     "section": 6,
+     "title": "`namespace`, `using`, препроцессор",
+     "url": "https://github.com/mgrigoryev-pt/mipt_cpp_course/blob/main/lectures/01/lecture.md#6-namespace-using-препроцессор",
+     "topics": {
+      "3": [
+       "Пространства имён и `using`"
+      ],
+      "4": [
+       "Псевдонимы типов через `using`; почему `using namespace` не пишут в заголовках",
+       "Препроцессор: `#include`, include guard и `#pragma once`"
+      ],
+      "5": [
+       "Безымянное пространство имён и linkage"
+      ]
+     }
+    },
+    {
+     "section": 7,
+     "title": "Виды ошибок: CE / RE / UB",
+     "url": "https://github.com/mgrigoryev-pt/mipt_cpp_course/blob/main/lectures/01/lecture.md#7-виды-ошибок-ce--re--ub",
+     "topics": {
+      "3": [
+       "Виды ошибок: CE, RE и UB"
+      ],
+      "4": [],
+      "5": [
+       "Почему программа с UB может «работать» и как она ломается при оптимизации"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "title": "Память и указатели",
+   "url": "https://github.com/mgrigoryev-pt/mipt_cpp_course/blob/main/lectures/02/lecture.md",
+   "rows": [
+    {
+     "section": 1,
+     "title": "Виды памяти",
+     "url": "https://github.com/mgrigoryev-pt/mipt_cpp_course/blob/main/lectures/02/lecture.md#1-виды-памяти",
+     "topics": {
+      "3": [
+       "Виды памяти: стек, статическая память и куча"
+      ],
+      "4": [
+       "Чем куча дороже стека и когда без неё не обойтись"
+      ],
+      "5": []
+     }
+    },
+    {
+     "section": 2,
+     "title": "Указатели",
+     "url": "https://github.com/mgrigoryev-pt/mipt_cpp_course/blob/main/lectures/02/lecture.md#2-указатели",
+     "topics": {
+      "3": [
+       "Указатели: `&`, `*`, `nullptr`"
+      ],
+      "4": [
+       "`const` и указатели: `const int*` и `int* const`",
+       "Адресная арифметика и её границы, `void*`"
+      ],
+      "5": []
+     }
+    },
+    {
+     "section": 3,
+     "title": "`new` и `delete`",
+     "url": "https://github.com/mgrigoryev-pt/mipt_cpp_course/blob/main/lectures/02/lecture.md#3-new-и-delete",
+     "topics": {
+      "3": [
+       "`new` и `delete`, `new[]` и `delete[]`, утечка памяти"
+      ],
+      "4": [
+       "Double free и use-after-free; почему `new[]` нельзя освобождать `delete`",
+       "`new` выделяет память и вызывает конструктор, `delete` вызывает деструктор и освобождает память"
+      ],
+      "5": []
+     }
+    },
+    {
+     "section": 4,
+     "title": "Односвязный список: узлы и указатели",
+     "url": "https://github.com/mgrigoryev-pt/mipt_cpp_course/blob/main/lectures/02/lecture.md#4-односвязный-список-узлы-и-указатели",
+     "topics": {
+      "3": [
+       "Односвязный список на указателях и его освобождение"
+      ],
+      "4": [],
+      "5": []
+     }
+    },
+    {
+     "section": 5,
+     "title": "Массивы и `sizeof`",
+     "url": "https://github.com/mgrigoryev-pt/mipt_cpp_course/blob/main/lectures/02/lecture.md#5-массивы-и-sizeof",
+     "topics": {
+      "3": [
+       "Массивы и `sizeof`"
+      ],
+      "4": [
+       "Распад массива: почему в функции `sizeof` массива даёт размер указателя"
+      ],
+      "5": []
+     }
+    },
+    {
+     "section": 6,
+     "title": "RAII и умные указатели",
+     "url": "https://github.com/mgrigoryev-pt/mipt_cpp_course/blob/main/lectures/02/lecture.md#6-raii-и-умные-указатели",
+     "topics": {
+      "3": [
+       "RAII и `std::unique_ptr`"
+      ],
+      "4": [
+       "`std::shared_ptr`: разделяемое владение и чем оно отличается от уникального"
+      ],
+      "5": [
+       "Почему копирование по умолчанию ломает тип, владеющий памятью",
+       "`std::unique_ptr` в узле списка и переполнение стека при уничтожении"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "title": "Функции, ссылки, константы, касты",
+   "url": "https://github.com/mgrigoryev-pt/mipt_cpp_course/blob/main/lectures/03/lecture.md",
+   "rows": [
+    {
+     "section": 1,
+     "title": "Функции",
+     "url": "https://github.com/mgrigoryev-pt/mipt_cpp_course/blob/main/lectures/03/lecture.md#1-функции",
+     "topics": {
+      "3": [
+       "Функции: объявление, определение, перегрузка"
+      ],
+      "4": [
+       "Аргументы по умолчанию, указатель на функцию",
+       "Разрешение перегрузки и неоднозначный вызов"
+      ],
+      "5": [
+       "`inline` и ODR"
+      ]
+     }
+    },
+    {
+     "section": 2,
+     "title": "Ссылки",
+     "url": "https://github.com/mgrigoryev-pt/mipt_cpp_course/blob/main/lectures/03/lecture.md#2-ссылки",
+     "topics": {
+      "3": [
+       "Ссылки и их отличие от указателей"
+      ],
+      "4": [
+       "Возврат ссылки из функции и висячая ссылка"
+      ],
+      "5": []
+     }
+    },
+    {
+     "section": 3,
+     "title": "Константы и способы передачи в функцию",
+     "url": "https://github.com/mgrigoryev-pt/mipt_cpp_course/blob/main/lectures/03/lecture.md#3-константы-и-способы-передачи-в-функцию",
+     "topics": {
+      "3": [
+       "`const` и четыре способа передачи аргумента в функцию"
+      ],
+      "4": [
+       "Продление жизни временного объекта и его границы"
+      ],
+      "5": []
+     }
+    },
+    {
+     "section": 4,
+     "title": "Касты",
+     "url": "https://github.com/mgrigoryev-pt/mipt_cpp_course/blob/main/lectures/03/lecture.md#4-касты",
+     "topics": {
+      "3": [
+       "`static_cast`"
+      ],
+      "4": [
+       "`reinterpret_cast` и `const_cast`; инициализация `T{x}`"
+      ],
+      "5": [
+       "`const_cast` и UB при записи в константу; чем опасен C-style каст"
+      ]
+     }
+    },
+    {
+     "section": 5,
+     "title": "Как функция сообщает об ошибке",
+     "url": "https://github.com/mgrigoryev-pt/mipt_cpp_course/blob/main/lectures/03/lecture.md#5-как-функция-сообщает-об-ошибке",
+     "topics": {
+      "3": [
+       "Как функция сообщает об ошибке: особое значение и исключения; `throw`, `try`, `catch`",
+       "Ловля исключений по `const&`"
+      ],
+      "4": [
+       "Когда исключение, а когда код возврата; `noexcept`"
+      ],
+      "5": [
+       "Раскрутка стека и RAII"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "title": "Введение в ООП",
+   "url": "https://github.com/mgrigoryev-pt/mipt_cpp_course/blob/main/lectures/04/lecture.md",
+   "rows": [
+    {
+     "section": 1,
+     "title": "ООП — основные термины",
+     "url": "https://github.com/mgrigoryev-pt/mipt_cpp_course/blob/main/lectures/04/lecture.md#1-ооп--основные-термины",
+     "topics": {
+      "3": [],
+      "4": [
+       "Основные идеи ООП"
+      ],
+      "5": []
+     }
+    },
+    {
+     "section": 2,
+     "title": "Структуры и классы",
+     "url": "https://github.com/mgrigoryev-pt/mipt_cpp_course/blob/main/lectures/04/lecture.md#2-структуры-и-классы",
+     "topics": {
+      "3": [
+       "`class` и `struct`"
+      ],
+      "4": [],
+      "5": []
+     }
+    },
+    {
+     "section": 3,
+     "title": "Поля, методы, `this`",
+     "url": "https://github.com/mgrigoryev-pt/mipt_cpp_course/blob/main/lectures/04/lecture.md#3-поля-методы-this",
+     "topics": {
+      "3": [
+       "Поля, методы и указатель `this`"
+      ],
+      "4": [],
+      "5": []
+     }
+    },
+    {
+     "section": 4,
+     "title": "Спецификаторы доступа",
+     "url": "https://github.com/mgrigoryev-pt/mipt_cpp_course/blob/main/lectures/04/lecture.md#4-спецификаторы-доступа",
+     "topics": {
+      "3": [
+       "Спецификаторы доступа"
+      ],
+      "4": [
+       "`friend`"
+      ],
+      "5": []
+     }
+    },
+    {
+     "section": 5,
+     "title": "Конструкторы",
+     "url": "https://github.com/mgrigoryev-pt/mipt_cpp_course/blob/main/lectures/04/lecture.md#5-конструкторы",
+     "topics": {
+      "3": [
+       "Конструкторы и список инициализации членов"
+      ],
+      "4": [
+       "Конструктор по умолчанию, делегирующий и копирующий; `= default` и `= delete`",
+       "`explicit` у конструктора с одним аргументом",
+       "Конструктор, который не может создать объект: исключение вместо флага"
+      ],
+      "5": [
+       "Исключение из конструктора: что разрушается, а что нет"
+      ]
+     }
+    },
+    {
+     "section": 6,
+     "title": "Деструкторы",
+     "url": "https://github.com/mgrigoryev-pt/mipt_cpp_course/blob/main/lectures/04/lecture.md#6-деструкторы",
+     "topics": {
+      "3": [
+       "Деструкторы"
+      ],
+      "4": [
+       "Порядок конструкторов и деструкторов полей"
+      ],
+      "5": []
+     }
+    },
+    {
+     "section": 7,
+     "title": "`const`-методы и `static`",
+     "url": "https://github.com/mgrigoryev-pt/mipt_cpp_course/blob/main/lectures/04/lecture.md#7-const-методы-и-static",
+     "topics": {
+      "3": [
+       "`const`-методы"
+      ],
+      "4": [
+       "`mutable`",
+       "Статические поля и методы"
+      ],
+      "5": []
+     }
+    },
+    {
+     "section": 8,
+     "title": "Агрегатная инициализация и designated initializers",
+     "url": "https://github.com/mgrigoryev-pt/mipt_cpp_course/blob/main/lectures/04/lecture.md#8-агрегатная-инициализация-и-designated-initializers",
+     "topics": {
+      "3": [],
+      "4": [
+       "Агрегаты и designated initializers"
+      ],
+      "5": []
+     }
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "title": "Перегрузка операторов: как тип становится полноценным",
+   "url": "https://github.com/mgrigoryev-pt/mipt_cpp_course/blob/main/lectures/05/lecture.md",
+   "rows": [
+    {
+     "section": 2,
+     "title": "Оператор — это просто функция",
+     "url": "https://github.com/mgrigoryev-pt/mipt_cpp_course/blob/main/lectures/05/lecture.md#2-оператор--это-просто-функция",
+     "topics": {
+      "3": [
+       "Перегрузка операторов: член класса или свободная функция"
+      ],
+      "4": [],
+      "5": []
+     }
+    },
+    {
+     "section": 3,
+     "title": "Роль 1: тип как значение",
+     "url": "https://github.com/mgrigoryev-pt/mipt_cpp_course/blob/main/lectures/05/lecture.md#3-роль-1-тип-как-значение",
+     "topics": {
+      "3": [
+       "Копирующий `operator=`"
+      ],
+      "4": [
+       "Самоприсваивание"
+      ],
+      "5": [
+       "Идиома copy-and-swap и strong exception guarantee"
+      ]
+     }
+    },
+    {
+     "section": 4,
+     "title": "Роль 2: тип как число",
+     "url": "https://github.com/mgrigoryev-pt/mipt_cpp_course/blob/main/lectures/05/lecture.md#4-роль-2-тип-как-число",
+     "topics": {
+      "3": [
+       "Арифметические операторы `+` и `+=`"
+      ],
+      "4": [
+       "Почему `+` — свободная функция, выраженная через `+=`"
+      ],
+      "5": []
+     }
+    },
+    {
+     "section": 5,
+     "title": "Роль 3: тип как упорядоченный",
+     "url": "https://github.com/mgrigoryev-pt/mipt_cpp_course/blob/main/lectures/05/lecture.md#5-роль-3-тип-как-упорядоченный",
+     "topics": {
+      "3": [
+       "Операторы сравнения и `operator<=>`"
+      ],
+      "4": [],
+      "5": [
+       "Категории сравнения и когда нужен свой `<=>`"
+      ]
+     }
+    },
+    {
+     "section": 6,
+     "title": "Роль 4: тип как счётчик",
+     "url": "https://github.com/mgrigoryev-pt/mipt_cpp_course/blob/main/lectures/05/lecture.md#6-роль-4-тип-как-счётчик",
+     "topics": {
+      "3": [
+       "Префиксный и постфиксный `operator++`"
+      ],
+      "4": [],
+      "5": []
+     }
+    },
+    {
+     "section": 7,
+     "title": "Роль 5: тип-притворщик",
+     "url": "https://github.com/mgrigoryev-pt/mipt_cpp_course/blob/main/lectures/05/lecture.md#7-роль-5-тип-притворщик",
+     "topics": {
+      "3": [
+       "Функторы и `operator()`",
+       "`operator[]`, `operator*` и `operator->`"
+      ],
+      "4": [
+       "Константная и неконстантная версии `operator[]`"
+      ],
+      "5": [
+       "Цепочка вызовов `operator->`"
+      ]
+     }
+    },
+    {
+     "section": 8,
+     "title": "Роль 6: тип как выводимое",
+     "url": "https://github.com/mgrigoryev-pt/mipt_cpp_course/blob/main/lectures/05/lecture.md#8-роль-6-тип-как-выводимое",
+     "topics": {
+      "3": [],
+      "4": [
+       "`operator<<` для вывода"
+      ],
+      "5": []
+     }
+    },
+    {
+     "section": 9,
+     "title": "Роль 7: тип, преобразуемый в другой",
+     "url": "https://github.com/mgrigoryev-pt/mipt_cpp_course/blob/main/lectures/05/lecture.md#9-роль-7-тип-преобразуемый-в-другой",
+     "topics": {
+      "3": [],
+      "4": [
+       "Операторы преобразования, `explicit operator bool` и контекстное преобразование"
+      ],
+      "5": []
+     }
+    },
+    {
+     "section": 10,
+     "title": "Гигиена: `[[nodiscard]]`",
+     "url": "https://github.com/mgrigoryev-pt/mipt_cpp_course/blob/main/lectures/05/lecture.md#10-гигиена-nodiscard",
+     "topics": {
+      "3": [],
+      "4": [
+       "`[[nodiscard]]`; какие операторы лучше не перегружать"
+      ],
+      "5": []
+     }
+    }
+   ]
+  },
+  {
+   "n": 6,
+   "title": "Наследование",
+   "url": "https://github.com/mgrigoryev-pt/mipt_cpp_course/blob/main/lectures/06/lecture.md",
+   "rows": [
+    {
+     "section": 1,
+     "title": "Идея наследования",
+     "url": "https://github.com/mgrigoryev-pt/mipt_cpp_course/blob/main/lectures/06/lecture.md#1-идея-наследования",
+     "topics": {
+      "3": [
+       "Наследование и отношение «is-a»"
+      ],
+      "4": [],
+      "5": []
+     }
+    },
+    {
+     "section": 2,
+     "title": "Доступ при наследовании",
+     "url": "https://github.com/mgrigoryev-pt/mipt_cpp_course/blob/main/lectures/06/lecture.md#2-доступ-при-наследовании",
+     "topics": {
+      "3": [
+       "Доступ при наследовании: `public`, `protected`, `private`"
+      ],
+      "4": [
+       "Как спецификатор наследования меняет доступ к членам базы"
+      ],
+      "5": []
+     }
+    },
+    {
+     "section": 3,
+     "title": "Layout объекта",
+     "url": "https://github.com/mgrigoryev-pt/mipt_cpp_course/blob/main/lectures/06/lecture.md#3-layout-объекта",
+     "topics": {
+      "3": [],
+      "4": [
+       "Выравнивание, padding, порядок полей и `sizeof`",
+       "Upcast и срезка"
+      ],
+      "5": [
+       "Пустой класс и EBO, `alignas`",
+       "Невыровненный доступ и UB"
+      ]
+     }
+    },
+    {
+     "section": 4,
+     "title": "Порядок конструкторов и деструкторов",
+     "url": "https://github.com/mgrigoryev-pt/mipt_cpp_course/blob/main/lectures/06/lecture.md#4-порядок-конструкторов-и-деструкторов",
+     "topics": {
+      "3": [
+       "Конструктор базы и порядок конструкторов и деструкторов"
+      ],
+      "4": [],
+      "5": []
+     }
+    },
+    {
+     "section": 5,
+     "title": "Множественное наследование",
+     "url": "https://github.com/mgrigoryev-pt/mipt_cpp_course/blob/main/lectures/06/lecture.md#5-множественное-наследование",
+     "topics": {
+      "3": [],
+      "4": [
+       "Множественное наследование"
+      ],
+      "5": [
+       "Layout при множественном наследовании и сдвиг указателя при upcast"
+      ]
+     }
+    },
+    {
+     "section": 6,
+     "title": "Ромбовидное наследование",
+     "url": "https://github.com/mgrigoryev-pt/mipt_cpp_course/blob/main/lectures/06/lecture.md#6-ромбовидное-наследование",
+     "topics": {
+      "3": [],
+      "4": [
+       "Ромбовидное наследование"
+      ],
+      "5": []
+     }
+    },
+    {
+     "section": 7,
+     "title": "Виртуальное наследование",
+     "url": "https://github.com/mgrigoryev-pt/mipt_cpp_course/blob/main/lectures/06/lecture.md#7-виртуальное-наследование",
+     "topics": {
+      "3": [],
+      "4": [],
+      "5": [
+       "Виртуальное наследование и его цена"
+      ]
+     }
+    },
+    {
+     "section": 8,
+     "title": "Наследование или композиция",
+     "url": "https://github.com/mgrigoryev-pt/mipt_cpp_course/blob/main/lectures/06/lecture.md#8-наследование-или-композиция",
+     "topics": {
+      "3": [],
+      "4": [
+       "Наследование или композиция"
+      ],
+      "5": [
+       "Непубличное наследование"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "n": 7,
+   "title": "Полиморфизм и виртуальные функции",
+   "url": "https://github.com/mgrigoryev-pt/mipt_cpp_course/blob/main/lectures/07/lecture.md",
+   "rows": [
+    {
+     "section": 2,
+     "title": "Виртуальные функции",
+     "url": "https://github.com/mgrigoryev-pt/mipt_cpp_course/blob/main/lectures/07/lecture.md#2-виртуальные-функции",
+     "topics": {
+      "3": [
+       "Виртуальные функции и динамическое связывание"
+      ],
+      "4": [
+       "Почему виртуальный вызов работает только через указатель или ссылку"
+      ],
+      "5": []
+     }
+    },
+    {
+     "section": 3,
+     "title": "`override` и `final`",
+     "url": "https://github.com/mgrigoryev-pt/mipt_cpp_course/blob/main/lectures/07/lecture.md#3-override-и-final",
+     "topics": {
+      "3": [
+       "`override` и `final`"
+      ],
+      "4": [],
+      "5": []
+     }
+    },
+    {
+     "section": 4,
+     "title": "Абстрактные классы",
+     "url": "https://github.com/mgrigoryev-pt/mipt_cpp_course/blob/main/lectures/07/lecture.md#4-абстрактные-классы",
+     "topics": {
+      "3": [
+       "Абстрактные классы и чисто виртуальные функции"
+      ],
+      "4": [
+       "Интерфейс"
+      ],
+      "5": [
+       "Чисто виртуальная функция с реализацией"
+      ]
+     }
+    },
+    {
+     "section": 5,
+     "title": "Виртуальный деструктор",
+     "url": "https://github.com/mgrigoryev-pt/mipt_cpp_course/blob/main/lectures/07/lecture.md#5-виртуальный-деструктор",
+     "topics": {
+      "3": [
+       "Виртуальный деструктор"
+      ],
+      "4": [],
+      "5": []
+     }
+    },
+    {
+     "section": 6,
+     "title": "Таблица вызовов руками",
+     "url": "https://github.com/mgrigoryev-pt/mipt_cpp_course/blob/main/lectures/07/lecture.md#6-таблица-вызовов-руками",
+     "topics": {
+      "3": [],
+      "4": [
+       "Виртуальный вызов в конструкторе и деструкторе",
+       "Цена виртуального вызова и devirtualization"
+      ],
+      "5": [
+       "Таблица вызовов руками; vtable и vptr"
+      ]
+     }
+    },
+    {
+     "section": 7,
+     "title": "Касты в иерархии и RTTI",
+     "url": "https://github.com/mgrigoryev-pt/mipt_cpp_course/blob/main/lectures/07/lecture.md#7-касты-в-иерархии-и-rtti",
+     "topics": {
+      "3": [],
+      "4": [
+       "Upcast, downcast и `dynamic_cast`"
+      ],
+      "5": [
+       "RTTI и `typeid`"
+      ]
+     }
+    },
+    {
+     "section": 8,
+     "title": "`enum` и `enum class`",
+     "url": "https://github.com/mgrigoryev-pt/mipt_cpp_course/blob/main/lectures/07/lecture.md#8-enum-и-enum-class",
+     "topics": {
+      "3": [
+       "`enum` и `enum class`"
+      ],
+      "4": [],
+      "5": []
+     }
+    }
+   ]
+  },
+  {
+   "n": 8,
+   "title": "Шаблоны: введение",
+   "url": "https://github.com/mgrigoryev-pt/mipt_cpp_course/blob/main/lectures/08/lecture.md",
+   "rows": [
+    {
+     "section": 1,
+     "title": "Зачем нужны шаблоны",
+     "url": "https://github.com/mgrigoryev-pt/mipt_cpp_course/blob/main/lectures/08/lecture.md#1-зачем-нужны-шаблоны",
+     "topics": {
+      "3": [
+       "Инстанцирование шаблона"
+      ],
+      "4": [],
+      "5": []
+     }
+    },
+    {
+     "section": 2,
+     "title": "Шаблонные функции",
+     "url": "https://github.com/mgrigoryev-pt/mipt_cpp_course/blob/main/lectures/08/lecture.md#2-шаблонные-функции",
+     "topics": {
+      "3": [
+       "Шаблон функции: объявление и вывод аргументов"
+      ],
+      "4": [
+       "Явный аргумент шаблона и когда вывод не срабатывает"
+      ],
+      "5": []
+     }
+    },
+    {
+     "section": 3,
+     "title": "Шаблонные классы",
+     "url": "https://github.com/mgrigoryev-pt/mipt_cpp_course/blob/main/lectures/08/lecture.md#3-шаблонные-классы",
+     "topics": {
+      "3": [
+       "Шаблон класса"
+      ],
+      "4": [],
+      "5": []
+     }
+    },
+    {
+     "section": 4,
+     "title": "CTAD — вывод аргументов шаблона класса (C++17)",
+     "url": "https://github.com/mgrigoryev-pt/mipt_cpp_course/blob/main/lectures/08/lecture.md#4-ctad--вывод-аргументов-шаблона-класса-c17",
+     "topics": {
+      "3": [],
+      "4": [
+       "CTAD и когда он не срабатывает"
+      ],
+      "5": []
+     }
+    },
+    {
+     "section": 5,
+     "title": "Шаблоны псевдонимов и переменных",
+     "url": "https://github.com/mgrigoryev-pt/mipt_cpp_course/blob/main/lectures/08/lecture.md#5-шаблоны-псевдонимов-и-переменных",
+     "topics": {
+      "3": [],
+      "4": [
+       "Шаблоны псевдонимов и шаблоны переменных"
+      ],
+      "5": []
+     }
+    },
+    {
+     "section": 6,
+     "title": "Модель компиляции шаблонов",
+     "url": "https://github.com/mgrigoryev-pt/mipt_cpp_course/blob/main/lectures/08/lecture.md#6-модель-компиляции-шаблонов",
+     "topics": {
+      "3": [],
+      "4": [
+       "Почему шаблоны живут в заголовках"
+      ],
+      "5": [
+       "Двухфазный поиск имён"
+      ]
+     }
+    },
+    {
+     "section": 7,
+     "title": "Перегрузка шаблонов",
+     "url": "https://github.com/mgrigoryev-pt/mipt_cpp_course/blob/main/lectures/08/lecture.md#7-перегрузка-шаблонов",
+     "topics": {
+      "3": [],
+      "4": [
+       "Перегрузка шаблонов"
+      ],
+      "5": []
+     }
+    },
+    {
+     "section": 8,
+     "title": "Специализация шаблонов",
+     "url": "https://github.com/mgrigoryev-pt/mipt_cpp_course/blob/main/lectures/08/lecture.md#8-специализация-шаблонов",
+     "topics": {
+      "3": [],
+      "4": [
+       "Полная и частичная специализация"
+      ],
+      "5": [
+       "Выбор между основным шаблоном и специализациями; для функций — только полная специализация"
+      ]
+     }
+    },
+    {
+     "section": 9,
+     "title": "Шаблонные аргументы по умолчанию",
+     "url": "https://github.com/mgrigoryev-pt/mipt_cpp_course/blob/main/lectures/08/lecture.md#9-шаблонные-аргументы-по-умолчанию",
+     "topics": {
+      "3": [],
+      "4": [
+       "Шаблонные аргументы по умолчанию"
+      ],
+      "5": []
+     }
+    },
+    {
+     "section": 10,
+     "title": "Non-type template parameters",
+     "url": "https://github.com/mgrigoryev-pt/mipt_cpp_course/blob/main/lectures/08/lecture.md#10-non-type-template-parameters",
+     "topics": {
+      "3": [],
+      "4": [
+       "Non-type template parameters: что разрешено, а что нет"
+      ],
+      "5": []
+     }
+    },
+    {
+     "section": 11,
+     "title": "Зависимые имена",
+     "url": "https://github.com/mgrigoryev-pt/mipt_cpp_course/blob/main/lectures/08/lecture.md#11-зависимые-имена",
+     "topics": {
+      "3": [],
+      "4": [
+       "Зависимые имена: `typename` и `template` перед ними"
+      ],
+      "5": []
+     }
+    }
+   ]
+  },
+  {
+   "n": 9,
+   "title": "Variadic templates и правила вывода типов",
+   "url": "https://github.com/mgrigoryev-pt/mipt_cpp_course/blob/main/lectures/09/lecture.md",
+   "rows": [
+    {
+     "section": 1,
+     "title": "Variadic templates",
+     "url": "https://github.com/mgrigoryev-pt/mipt_cpp_course/blob/main/lectures/09/lecture.md#1-variadic-templates",
+     "topics": {
+      "3": [],
+      "4": [
+       "Variadic templates, пакет параметров, `sizeof...`"
+      ],
+      "5": []
+     }
+    },
+    {
+     "section": 2,
+     "title": "Раскрытие пакета",
+     "url": "https://github.com/mgrigoryev-pt/mipt_cpp_course/blob/main/lectures/09/lecture.md#2-раскрытие-пакета",
+     "topics": {
+      "3": [],
+      "4": [
+       "Раскрытие пакета, в том числе `std::move(args)...`"
+      ],
+      "5": []
+     }
+    },
+    {
+     "section": 3,
+     "title": "Классическая рекурсия по пакету",
+     "url": "https://github.com/mgrigoryev-pt/mipt_cpp_course/blob/main/lectures/09/lecture.md#3-классическая-рекурсия-по-пакету",
+     "topics": {
+      "3": [],
+      "4": [
+       "Рекурсия по пакету и `if constexpr` как её база"
+      ],
+      "5": [
+       "`if constexpr` вне шаблона"
+      ]
+     }
+    },
+    {
+     "section": 4,
+     "title": "Fold expressions (C++17)",
+     "url": "https://github.com/mgrigoryev-pt/mipt_cpp_course/blob/main/lectures/09/lecture.md#4-fold-expressions-c17",
+     "topics": {
+      "3": [],
+      "4": [
+       "Fold expressions: четыре формы и пустой пакет"
+      ],
+      "5": []
+     }
+    },
+    {
+     "section": 5,
+     "title": "Применения variadic в реальности",
+     "url": "https://github.com/mgrigoryev-pt/mipt_cpp_course/blob/main/lectures/09/lecture.md#5-применения-variadic-в-реальности",
+     "topics": {
+      "3": [],
+      "4": [
+       "Variadic в стандартной библиотеке; упрощённый `make_unique` своими руками"
+      ],
+      "5": [
+       "Пакет в частичной специализации: разбор сигнатуры"
+      ]
+     }
+    },
+    {
+     "section": 6,
+     "title": "Правила вывода типов",
+     "url": "https://github.com/mgrigoryev-pt/mipt_cpp_course/blob/main/lectures/09/lecture.md#6-правила-вывода-типов",
+     "topics": {
+      "3": [],
+      "4": [
+       "`auto` в возвращаемом типе и в параметрах",
+       "Вывод `T` для параметров `T`, `T&` и `const T&`"
+      ],
+      "5": [
+       "Вывод типа для массивов и строковых литералов"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "n": 10,
+   "title": "Лямбды и `std::function`",
+   "url": "https://github.com/mgrigoryev-pt/mipt_cpp_course/blob/main/lectures/10/lecture.md",
+   "rows": [
+    {
+     "section": 1,
+     "title": "Лямбды как функторы",
+     "url": "https://github.com/mgrigoryev-pt/mipt_cpp_course/blob/main/lectures/10/lecture.md#1-лямбды-как-функторы",
+     "topics": {
+      "3": [
+       "Лямбда как функтор: замыкание и его тип"
+      ],
+      "4": [],
+      "5": []
+     }
+    },
+    {
+     "section": 2,
+     "title": "Списки захвата",
+     "url": "https://github.com/mgrigoryev-pt/mipt_cpp_course/blob/main/lectures/10/lecture.md#2-списки-захвата",
+     "topics": {
+      "3": [
+       "Захват по значению и по ссылке"
+      ],
+      "4": [
+       "Захват по умолчанию и `mutable`",
+       "Висячая ссылка при захвате по ссылке"
+      ],
+      "5": []
+     }
+    },
+    {
+     "section": 3,
+     "title": "Лямбды как объекты",
+     "url": "https://github.com/mgrigoryev-pt/mipt_cpp_course/blob/main/lectures/10/lecture.md#3-лямбды-как-объекты",
+     "topics": {
+      "3": [],
+      "4": [
+       "Лямбда как объект: `auto`, `decltype`, размер"
+      ],
+      "5": [
+       "Преобразование лямбды без захватов в указатель на функцию"
+      ]
+     }
+    },
+    {
+     "section": 4,
+     "title": "Захват полей класса и `this`",
+     "url": "https://github.com/mgrigoryev-pt/mipt_cpp_course/blob/main/lectures/10/lecture.md#4-захват-полей-класса-и-this",
+     "topics": {
+      "3": [],
+      "4": [
+       "Захват `this` и `*this`"
+      ],
+      "5": []
+     }
+    },
+    {
+     "section": 5,
+     "title": "Захват с инициализацией (C++14)",
+     "url": "https://github.com/mgrigoryev-pt/mipt_cpp_course/blob/main/lectures/10/lecture.md#5-захват-с-инициализацией-c14",
+     "topics": {
+      "3": [],
+      "4": [
+       "Захват с инициализацией и перемещение в лямбду"
+      ],
+      "5": []
+     }
+    },
+    {
+     "section": 6,
+     "title": "Шаблонные лямбды",
+     "url": "https://github.com/mgrigoryev-pt/mipt_cpp_course/blob/main/lectures/10/lecture.md#6-шаблонные-лямбды",
+     "topics": {
+      "3": [],
+      "4": [
+       "Шаблонные лямбды"
+      ],
+      "5": []
+     }
+    },
+    {
+     "section": 7,
+     "title": "`std::function` — универсальный callable",
+     "url": "https://github.com/mgrigoryev-pt/mipt_cpp_course/blob/main/lectures/10/lecture.md#7-stdfunction--универсальный-callable",
+     "topics": {
+      "3": [
+       "`std::function`"
+      ],
+      "4": [
+       "Почему цель `std::function` обязана копироваться; `std::move_only_function`"
+      ],
+      "5": [
+       "Type erasure руками; устройство `std::function` и цена вызова"
+      ]
+     }
+    },
+    {
+     "section": 8,
+     "title": "Лямбда и C-API: контекст через `void*`",
+     "url": "https://github.com/mgrigoryev-pt/mipt_cpp_course/blob/main/lectures/10/lecture.md#8-лямбда-и-c-api-контекст-через-void",
+     "topics": {
+      "3": [],
+      "4": [
+       "Лямбда и C-API: контекст через `void*` и функция-трамплин"
+      ],
+      "5": [
+       "Исключения и время жизни объекта в колбэке C-библиотеки"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "n": 11,
+   "title": "Move-семантика и идеальная передача",
+   "url": "https://github.com/mgrigoryev-pt/mipt_cpp_course/blob/main/lectures/11/lecture.md",
+   "rows": [
+    {
+     "section": 1,
+     "title": "Проблема: лишнее копирование",
+     "url": "https://github.com/mgrigoryev-pt/mipt_cpp_course/blob/main/lectures/11/lecture.md#1-проблема-лишнее-копирование",
+     "topics": {
+      "3": [
+       "Зачем нужна move-семантика"
+      ],
+      "4": [],
+      "5": []
+     }
+    },
+    {
+     "section": 2,
+     "title": "`std::move` как инструмент",
+     "url": "https://github.com/mgrigoryev-pt/mipt_cpp_course/blob/main/lectures/11/lecture.md#2-stdmove-как-инструмент",
+     "topics": {
+      "3": [
+       "`std::move` и состояние moved-from"
+      ],
+      "4": [],
+      "5": []
+     }
+    },
+    {
+     "section": 3,
+     "title": "Категории значения и rvalue-ссылка",
+     "url": "https://github.com/mgrigoryev-pt/mipt_cpp_course/blob/main/lectures/11/lecture.md#3-категории-значения-и-rvalue-ссылка",
+     "topics": {
+      "3": [],
+      "4": [
+       "Категории значения, rvalue-ссылка и правила привязки ссылок",
+       "Что на самом деле делает `std::move`"
+      ],
+      "5": [
+       "Имя rvalue-ссылки — lvalue"
+      ]
+     }
+    },
+    {
+     "section": 4,
+     "title": "Move-конструктор",
+     "url": "https://github.com/mgrigoryev-pt/mipt_cpp_course/blob/main/lectures/11/lecture.md#4-move-конструктор",
+     "topics": {
+      "3": [
+       "Move-конструктор"
+      ],
+      "4": [],
+      "5": [
+       "`noexcept` у move-конструктора и перевыделение `std::vector`"
+      ]
+     }
+    },
+    {
+     "section": 5,
+     "title": "Move-`operator=`",
+     "url": "https://github.com/mgrigoryev-pt/mipt_cpp_course/blob/main/lectures/11/lecture.md#5-move-operator",
+     "topics": {
+      "3": [
+       "Move-`operator=`"
+      ],
+      "4": [
+       "`operator=` через copy-and-swap для копирования и перемещения"
+      ],
+      "5": []
+     }
+    },
+    {
+     "section": 6,
+     "title": "Правило пяти и специальные функции-члены",
+     "url": "https://github.com/mgrigoryev-pt/mipt_cpp_course/blob/main/lectures/11/lecture.md#6-правило-пяти-и-специальные-функции-члены",
+     "topics": {
+      "3": [
+       "Правило нуля, правило трёх и правило пяти"
+      ],
+      "4": [
+       "Специальные функции-члены: когда компилятор не создаёт move-функции"
+      ],
+      "5": []
+     }
+    },
+    {
+     "section": 7,
+     "title": "`emplace_back` — конструирование на месте",
+     "url": "https://github.com/mgrigoryev-pt/mipt_cpp_course/blob/main/lectures/11/lecture.md#7-emplace_back--конструирование-на-месте",
+     "topics": {
+      "3": [],
+      "4": [
+       "`emplace_back` против `push_back`, `reserve`"
+      ],
+      "5": []
+     }
+    },
+    {
+     "section": 8,
+     "title": "`std::forward` — отдать дальше тем же, чем получили",
+     "url": "https://github.com/mgrigoryev-pt/mipt_cpp_course/blob/main/lectures/11/lecture.md#8-stdforward--отдать-дальше-тем-же-чем-получили",
+     "topics": {
+      "3": [],
+      "4": [
+       "Forwarding reference и `std::forward`"
+      ],
+      "5": [
+       "Вывод `T&&` и reference collapsing",
+       "Когда идеальная передача выигрывает у передачи по значению"
+      ]
+     }
+    },
+    {
+     "section": 9,
+     "title": "Когда не надо писать `std::move`",
+     "url": "https://github.com/mgrigoryev-pt/mipt_cpp_course/blob/main/lectures/11/lecture.md#9-когда-не-надо-писать-stdmove",
+     "topics": {
+      "3": [],
+      "4": [
+       "RVO и NRVO; когда `std::move` не нужен"
+      ],
+      "5": []
+     }
+    }
+   ]
+  },
+  {
+   "n": 12,
+   "title": "`auto` и `decltype`: кто пишет типы",
+   "url": "https://github.com/mgrigoryev-pt/mipt_cpp_course/blob/main/lectures/12/lecture.md",
+   "rows": [
+    {
+     "section": 1,
+     "title": "`auto` — передаём работу компилятору",
+     "url": "https://github.com/mgrigoryev-pt/mipt_cpp_course/blob/main/lectures/12/lecture.md#1-auto--передаём-работу-компилятору",
+     "topics": {
+      "3": [
+       "`auto`: где уместен и как выводится"
+      ],
+      "4": [],
+      "5": []
+     }
+    },
+    {
+     "section": 2,
+     "title": "Что `auto` теряет по дороге",
+     "url": "https://github.com/mgrigoryev-pt/mipt_cpp_course/blob/main/lectures/12/lecture.md#2-что-auto-теряет-по-дороге",
+     "topics": {
+      "3": [
+       "`auto&` и `const auto&`, в том числе в range-based for"
+      ],
+      "4": [
+       "Что `auto` отбрасывает от типа инициализатора",
+       "`auto` и фигурные скобки"
+      ],
+      "5": [
+       "`auto&&` и `std::vector<bool>`"
+      ]
+     }
+    },
+    {
+     "section": 3,
+     "title": "Structured bindings — разбор на имена",
+     "url": "https://github.com/mgrigoryev-pt/mipt_cpp_course/blob/main/lectures/12/lecture.md#3-structured-bindings--разбор-на-имена",
+     "topics": {
+      "3": [
+       "Structured bindings"
+      ],
+      "4": [
+       "`std::tie`"
+      ],
+      "5": [
+       "К чему относится модификатор в structured bindings"
+      ]
+     }
+    },
+    {
+     "section": 4,
+     "title": "`decltype` — когда нужен точный тип",
+     "url": "https://github.com/mgrigoryev-pt/mipt_cpp_course/blob/main/lectures/12/lecture.md#4-decltype--когда-нужен-точный-тип",
+     "topics": {
+      "3": [],
+      "4": [
+       "`decltype` и его отличие от `auto`; trailing return type",
+       "`decltype(x)` и `decltype((x))`"
+      ],
+      "5": []
+     }
+    },
+    {
+     "section": 5,
+     "title": "`decltype(auto)` — синтез",
+     "url": "https://github.com/mgrigoryev-pt/mipt_cpp_course/blob/main/lectures/12/lecture.md#5-decltypeauto--синтез",
+     "topics": {
+      "3": [],
+      "4": [
+       "`decltype(auto)`"
+      ],
+      "5": [
+       "`decltype(auto)`: висячая ссылка при `return (local);` и прозрачная обёртка"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "n": 13,
+   "title": "Итераторы, контейнеры и алгоритмы",
+   "url": "https://github.com/mgrigoryev-pt/mipt_cpp_course/blob/main/lectures/13/lecture.md",
+   "rows": [
+    {
+     "section": 1,
+     "title": "Идея итератора",
+     "url": "https://github.com/mgrigoryev-pt/mipt_cpp_course/blob/main/lectures/13/lecture.md#1-идея-итератора",
+     "topics": {
+      "3": [
+       "Итераторы и полуоткрытый диапазон"
+      ],
+      "4": [],
+      "5": []
+     }
+    },
+    {
+     "section": 2,
+     "title": "`range-based for` под капотом",
+     "url": "https://github.com/mgrigoryev-pt/mipt_cpp_course/blob/main/lectures/13/lecture.md#2-range-based-for-под-капотом",
+     "topics": {
+      "3": [],
+      "4": [
+       "Как устроен range-based for"
+      ],
+      "5": []
+     }
+    },
+    {
+     "section": 3,
+     "title": "Категории итераторов",
+     "url": "https://github.com/mgrigoryev-pt/mipt_cpp_course/blob/main/lectures/13/lecture.md#3-категории-итераторов",
+     "topics": {
+      "3": [],
+      "4": [
+       "Категории итераторов"
+      ],
+      "5": []
+     }
+    },
+    {
+     "section": 4,
+     "title": "`const`- и reverse-итераторы",
+     "url": "https://github.com/mgrigoryev-pt/mipt_cpp_course/blob/main/lectures/13/lecture.md#4-const--и-reverse-итераторы",
+     "topics": {
+      "3": [],
+      "4": [
+       "`const_iterator` и `reverse_iterator`"
+      ],
+      "5": []
+     }
+    },
+    {
+     "section": 5,
+     "title": "Последовательные контейнеры",
+     "url": "https://github.com/mgrigoryev-pt/mipt_cpp_course/blob/main/lectures/13/lecture.md#5-последовательные-контейнеры",
+     "topics": {
+      "3": [
+       "Последовательные контейнеры: `vector`, `deque`, `list`, `array`"
+      ],
+      "4": [
+       "Сложность операций последовательных контейнеров"
+      ],
+      "5": [
+       "Размещение `vector`, `deque` и `list` в памяти"
+      ]
+     }
+    },
+    {
+     "section": 6,
+     "title": "Ассоциативные контейнеры",
+     "url": "https://github.com/mgrigoryev-pt/mipt_cpp_course/blob/main/lectures/13/lecture.md#6-ассоциативные-контейнеры",
+     "topics": {
+      "3": [
+       "Ассоциативные контейнеры: `map`, `unordered_map`, `set`, `unordered_set`"
+      ],
+      "4": [
+       "`operator[]` у `map` и проверка наличия ключа; когда `map` выгоднее `unordered_map`"
+      ],
+      "5": [
+       "Константный ключ при обходе `map`; свой тип как ключ `unordered_map`"
+      ]
+     }
+    },
+    {
+     "section": 7,
+     "title": "Адаптеры контейнеров",
+     "url": "https://github.com/mgrigoryev-pt/mipt_cpp_course/blob/main/lectures/13/lecture.md#7-адаптеры-контейнеров",
+     "topics": {
+      "3": [],
+      "4": [
+       "Адаптеры: `stack`, `queue`, `priority_queue`"
+      ],
+      "5": []
+     }
+    },
+    {
+     "section": 8,
+     "title": "Что использовать когда",
+     "url": "https://github.com/mgrigoryev-pt/mipt_cpp_course/blob/main/lectures/13/lecture.md#8-что-использовать-когда",
+     "topics": {
+      "3": [],
+      "4": [
+       "Выбор контейнера и почему по умолчанию `vector`"
+      ],
+      "5": []
+     }
+    },
+    {
+     "section": 9,
+     "title": "Алгоритмы и лямбды",
+     "url": "https://github.com/mgrigoryev-pt/mipt_cpp_course/blob/main/lectures/13/lecture.md#9-алгоритмы-и-лямбды",
+     "topics": {
+      "3": [
+       "Стандартные алгоритмы с лямбдами"
+      ],
+      "4": [
+       "Бинарный поиск: `lower_bound` и `upper_bound`",
+       "`std::remove`, erase-remove idiom и `std::erase_if`"
+      ],
+      "5": [
+       "Удаление во время обхода и инвалидация итераторов"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "n": 14,
+   "title": "Утилитарные типы и обработка ошибок",
+   "url": "https://github.com/mgrigoryev-pt/mipt_cpp_course/blob/main/lectures/14/lecture.md",
+   "rows": [
+    {
+     "section": 2,
+     "title": "`std::string_view`",
+     "url": "https://github.com/mgrigoryev-pt/mipt_cpp_course/blob/main/lectures/14/lecture.md#2-stdstring_view",
+     "topics": {
+      "3": [
+       "`std::string_view`"
+      ],
+      "4": [
+       "`string_view` против `const std::string&`: аллокации и C-API"
+      ],
+      "5": []
+     }
+    },
+    {
+     "section": 3,
+     "title": "`std::span` (C++20)",
+     "url": "https://github.com/mgrigoryev-pt/mipt_cpp_course/blob/main/lectures/14/lecture.md#3-stdspan-c20",
+     "topics": {
+      "3": [
+       "`std::span`"
+      ],
+      "4": [
+       "Висячие `string_view` и `span`"
+      ],
+      "5": []
+     }
+    },
+    {
+     "section": 4,
+     "title": "`std::optional` (C++17)",
+     "url": "https://github.com/mgrigoryev-pt/mipt_cpp_course/blob/main/lectures/14/lecture.md#4-stdoptional-c17",
+     "topics": {
+      "3": [
+       "`std::optional`"
+      ],
+      "4": [
+       "`value()` и `*` при отсутствии значения"
+      ],
+      "5": [
+       "Устройство `optional`; монадические операции `and_then` и `transform`"
+      ]
+     }
+    },
+    {
+     "section": 5,
+     "title": "`std::expected` (C++23)",
+     "url": "https://github.com/mgrigoryev-pt/mipt_cpp_course/blob/main/lectures/14/lecture.md#5-stdexpected-c23",
+     "topics": {
+      "3": [
+       "`std::expected`"
+      ],
+      "4": [],
+      "5": []
+     }
+    },
+    {
+     "section": 6,
+     "title": "`std::error_code`",
+     "url": "https://github.com/mgrigoryev-pt/mipt_cpp_course/blob/main/lectures/14/lecture.md#6-stderror_code",
+     "topics": {
+      "3": [],
+      "4": [
+       "`std::error_code`"
+      ],
+      "5": []
+     }
+    },
+    {
+     "section": 7,
+     "title": "Третий подход и выбор между ними",
+     "url": "https://github.com/mgrigoryev-pt/mipt_cpp_course/blob/main/lectures/14/lecture.md#7-третий-подход-и-выбор-между-ними",
+     "topics": {
+      "3": [],
+      "4": [
+       "Выбор механизма ошибок и правило «один подход на слой»"
+      ],
+      "5": [
+       "Код возврата, исключение и `expected`: сравнение"
+      ]
+     }
+    }
+   ]
+  }
+ ],
+ "total": 199
+};
+
+const LEVELS = DATA.levels.map(l => l.level);
+const LEVEL_NAME = Object.fromEntries(DATA.levels.map(l => [l.level, l.name]));
+const lectureByN = new Map(DATA.lectures.map(l => [l.n, l]));
+const $ = id => document.getElementById(id);
+
+const store = {
+    get(key, fallback) {
+        try {
+            const value = localStorage.getItem("exam-topics:" + key);
+            return value === null ? fallback : JSON.parse(value);
+        } catch (e) { return fallback; }
+    },
+    set(key, value) {
+        try { localStorage.setItem("exam-topics:" + key, JSON.stringify(value)); } catch (e) {}
+    },
+};
+
+const state = {
+    view: store.get("view", "lecture"),
+    levels: new Set(store.get("levels", LEVELS)),
+    words: [],
+};
+
+function escapeHtml(s) {
+    return s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+}
+function escapeRe(s) {
+    return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+// `код` — моноширинным, найденные слова — подсветкой.
+function rich(s, highlight = true) {
+    let html = escapeHtml(s).replace(/`([^`]+)`/g, "<code>$1</code>");
+    if (highlight && state.words.length) {
+        const re = new RegExp("(" + state.words.map(w => escapeRe(escapeHtml(w))).join("|") + ")", "gi");
+        html = html.replace(/(<[^>]+>)|([^<]+)/g, (m, tag, text) => tag || text.replace(re, "<mark>$1</mark>"));
+    }
+    return html;
+}
+function matches(text) {
+    const hay = text.toLowerCase();
+    return state.words.every(w => hay.includes(w));
+}
+
+// Темы строки, прошедшие фильтр уровня и поиск.
+function rowTopics(row, level) {
+    if (!state.levels.has(level)) return [];
+    return (row.topics[level] || []).filter(matches);
+}
+
+function renderByLecture() {
+    const levels = LEVELS.filter(l => state.levels.has(l));
+    let html = "";
+    for (const block of DATA.blocks) {
+        let blockHtml = "";
+        for (const n of block.lectures) {
+            const lec = lectureByN.get(n);
+            const rows = lec.rows
+                .map(row => ({ row, cells: levels.map(l => rowTopics(row, l)) }))
+                .filter(r => r.cells.some(c => c.length));
+            if (!rows.length) continue;
+            const body = rows.map(({ row, cells }) => `<tr>
+                <td class="para"><a href="${row.url}" target="_blank" rel="noopener"
+                    title="Открыть параграф конспекта"><span class="num">§${row.section}.</span>
+                    ${rich(row.title, false)}</a></td>
+                ${cells.map(items => `<td>${items.length
+                    ? `<ul>${items.map(t => `<li>${rich(t)}</li>`).join("")}</ul>` : ""}</td>`).join("")}
+            </tr>`).join("");
+            blockHtml += `<section class="lecture" id="lecture-${n}">
+                <h3>Лекция ${n}. ${rich(lec.title, false)}
+                    <a href="${lec.url}" target="_blank" rel="noopener">конспект</a></h3>
+                <table class="topics">
+                    <colgroup><col class="para">${levels.map(() => "<col>").join("")}</colgroup>
+                    <thead><tr><th>Параграф</th>${levels.map(l =>
+                        `<th data-level="${l}">${LEVEL_NAME[l]}</th>`).join("")}</tr></thead>
+                    <tbody>${body}</tbody>
+                </table>
+            </section>`;
+        }
+        if (blockHtml) html += `<h2 class="block">${escapeHtml(block.title)}</h2>` + blockHtml;
+    }
+    return html;
+}
+
+function renderByLevel() {
+    let html = "";
+    for (const level of LEVELS.filter(l => state.levels.has(l))) {
+        let body = "";
+        let count = 0;
+        for (const lec of DATA.lectures) {
+            const items = [];
+            for (const row of lec.rows) {
+                for (const t of rowTopics(row, level)) {
+                    items.push(`<li>${rich(t)}<span class="where"><a href="${row.url}"
+                        target="_blank" rel="noopener">§${row.section}</a></span></li>`);
+                }
+            }
+            if (!items.length) continue;
+            count += items.length;
+            body += `<h4><a href="${lec.url}" target="_blank" rel="noopener">Лекция ${lec.n}.
+                ${rich(lec.title, false)}</a></h4><ul>${items.join("")}</ul>`;
+        }
+        if (!count) continue;
+        html += `<section class="level" data-level="${level}" id="level-${level}">
+            <h3>На ${LEVEL_NAME[level]} (${count})</h3>${body}</section>`;
+    }
+    return html;
+}
+
+function count(lec, level) {
+    return lec.rows.reduce((acc, row) => acc + (row.topics[level] || []).length, 0);
+}
+
+function renderMatrix() {
+    let rows = "";
+    const totals = Object.fromEntries(LEVELS.map(l => [l, 0]));
+    for (const block of DATA.blocks) {
+        rows += `<tr class="block"><td colspan="${LEVELS.length + 2}">${escapeHtml(block.title)}</td></tr>`;
+        for (const n of block.lectures) {
+            const lec = lectureByN.get(n);
+            const cells = LEVELS.map(l => count(lec, l));
+            LEVELS.forEach((l, i) => totals[l] += cells[i]);
+            rows += `<tr class="lec" data-lecture="${n}"><td>Лекция ${n}. ${rich(lec.title, false)}</td>`
+                + cells.map(c => `<td class="num">${c}</td>`).join("")
+                + `<td class="num">${cells.reduce((a, b) => a + b, 0)}</td></tr>`;
+        }
+    }
+    $("matrix").innerHTML = `<thead><tr><th>Лекция</th>`
+        + LEVELS.map(l => `<th class="num"><span class="lv" data-level="${l}">${LEVEL_NAME[l]}</span></th>`).join("")
+        + `<th class="num">всего</th></tr></thead><tbody>${rows}</tbody>`
+        + `<tfoot><tr><td>Всего</td>`
+        + LEVELS.map(l => `<td class="num">${totals[l]}</td>`).join("")
+        + `<td class="num">${DATA.total}</td></tr></tfoot>`;
+}
+
+function render() {
+    for (const b of $("view").children) b.classList.toggle("on", b.dataset.view === state.view);
+    for (const b of $("levels").children) b.classList.toggle("on", state.levels.has(+b.dataset.level));
+    const html = state.view === "lecture" ? renderByLecture() : renderByLevel();
+    $("list").innerHTML = html || `<p class="empty">Под фильтр не попала ни одна тема.</p>`;
+    const shown = DATA.lectures.reduce((acc, lec) =>
+        acc + lec.rows.reduce((a, row) => a + LEVELS.reduce((s, l) => s + rowTopics(row, l).length, 0), 0), 0);
+    $("counter").textContent = shown === DATA.total ? `Тем: ${DATA.total}` : `Показано тем: ${shown} из ${DATA.total}`;
+}
+
+// --- события -------------------------------------------------------------
+$("levels").innerHTML = LEVELS.map(l =>
+    `<button class="lvl" data-level="${l}">${LEVEL_NAME[l]}</button>`).join("");
+$("view").addEventListener("click", e => {
+    const v = e.target.dataset.view;
+    if (!v) return;
+    state.view = v;
+    store.set("view", v);
+    render();
+});
+$("levels").addEventListener("click", e => {
+    const l = +e.target.dataset.level;
+    if (!l) return;
+    if (state.levels.has(l)) {
+        if (state.levels.size > 1) state.levels.delete(l);
+    } else {
+        state.levels.add(l);
+    }
+    store.set("levels", [...state.levels]);
+    render();
+});
+$("search").addEventListener("input", e => {
+    state.words = e.target.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    render();
+});
+$("matrix").addEventListener("click", e => {
+    const row = e.target.closest("tr.lec");
+    if (!row) return;
+    if (state.view !== "lecture") {
+        state.view = "lecture";
+        store.set("view", "lecture");
+        render();
+    }
+    const target = $("lecture-" + row.dataset.lecture);
+    if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+});
+$("theme").addEventListener("click", () => {
+    const next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
+    document.documentElement.dataset.theme = next;
+    store.set("theme", next);
+});
+
+// --- старт ---------------------------------------------------------------
+const toolbar = document.querySelector(".toolbar");
+new ResizeObserver(() => {
+    document.documentElement.style.setProperty("--toolbar-h", toolbar.offsetHeight + "px");
+}).observe(toolbar);
+document.documentElement.dataset.theme = store.get("theme", "dark");
+$("sub").textContent = DATA.subtitle;
+renderMatrix();
+render();
+</script>
+</body>
+</html>
